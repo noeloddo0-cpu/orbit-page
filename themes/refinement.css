@@ -1,0 +1,323 @@
+/*
+ * Finition des thèmes Orbit. Les thèmes gardent leurs mises en page et leurs
+ * effets propres ; ce fichier relie leurs contrôles, fiches et écrans annexes.
+ * Toutes les règles sont limitées à un shell actif.
+ */
+:root[data-orbit-shell] {
+  --finish-radius-card: 10px;
+  --finish-radius-control: 7px;
+  --finish-radius-panel: 12px;
+  --finish-shadow: 0 2px 7px rgb(0 0 0 / .18);
+  --finish-edge: var(--line);
+  --finish-display: var(--font);
+  --finish-tile-gap: 16px;
+  --finish-hover-ms: 150ms;
+  --finish-surface: var(--surface);
+  --finish-raised: var(--surface-2);
+  --finish-ink: var(--fg);
+  --finish-secondary: var(--muted);
+}
+
+/* Chaque shell garde sa signature de forme et de matière. */
+:root[data-orbit-shell="apple-tv"] {
+  --finish-radius-card: 12px;
+  --finish-radius-control: 8px;
+  --finish-radius-panel: 14px;
+  --finish-shadow: 0 3px 8px rgb(0 0 0 / .28);
+  --finish-tile-gap: 18px;
+}
+:root[data-orbit-shell="apple-tv-3d"] {
+  --finish-radius-card: 12px;
+  --finish-radius-control: 8px;
+  --finish-radius-panel: 14px;
+  --finish-shadow: 0 3px 8px rgb(0 0 0 / .30);
+  --finish-tile-gap: 20px;
+}
+:root[data-orbit-shell="liquid-glass"] {
+  --finish-radius-card: 16px;
+  --finish-radius-control: 10px;
+  --finish-radius-panel: 16px;
+  --finish-shadow: inset 0 1px 0 rgb(231 255 250 / .19), 0 3px 8px rgb(0 12 16 / .24);
+  --finish-surface: rgb(14 37 39 / .88);
+  --finish-raised: rgb(29 56 60 / .90);
+}
+:root[data-orbit-shell="studio"] {
+  --finish-radius-card: 8px;
+  --finish-radius-control: 6px;
+  --finish-radius-panel: 10px;
+  --finish-shadow: none;
+  --finish-tile-gap: 16px;
+}
+:root[data-orbit-shell="papier"],
+:root[data-orbit-shell="papier-sombre"] {
+  --finish-radius-card: 4px;
+  --finish-radius-control: 3px;
+  --finish-radius-panel: 5px;
+  --finish-shadow: none;
+  --finish-display: Georgia, "Times New Roman", serif;
+  --finish-tile-gap: 20px;
+}
+:root[data-orbit-shell="steam-library"] {
+  --finish-radius-card: 4px;
+  --finish-radius-control: 4px;
+  --finish-radius-panel: 6px;
+  --finish-shadow: none;
+  --finish-tile-gap: 8px;
+}
+:root[data-orbit-shell="chambre-noire"] {
+  --finish-radius-card: 3px;
+  --finish-radius-control: 3px;
+  --finish-radius-panel: 4px;
+  --finish-shadow: none;
+  --finish-display: Georgia, "Times New Roman", serif;
+  --finish-tile-gap: 12px;
+}
+:root[data-orbit-shell="galerie"],
+:root[data-orbit-shell="galerie-sombre"] {
+  --finish-radius-card: 8px;
+  --finish-radius-control: 5px;
+  --finish-radius-panel: 8px;
+  --finish-shadow: none;
+  --finish-display: Georgia, "Times New Roman", serif;
+  --finish-tile-gap: 14px;
+}
+:root[data-orbit-shell="sillage"] {
+  --finish-radius-card: 6px;
+  --finish-radius-control: 4px;
+  --finish-radius-panel: 8px;
+  --finish-shadow: none;
+  --finish-tile-gap: 14px;
+}
+:root[data-orbit-shell="oled"] {
+  --finish-radius-card: 5px;
+  --finish-radius-control: 4px;
+  --finish-radius-panel: 6px;
+  --finish-shadow: none;
+  --finish-surface: #070707;
+  --finish-raised: #0d0d0d;
+}
+:root[data-orbit-shell="ultima-transparent"] {
+  --finish-radius-card: 12px;
+  --finish-radius-control: 8px;
+  --finish-radius-panel: 14px;
+  --finish-shadow: 0 4px 8px rgb(0 0 0 / .34);
+  --finish-tile-gap: 18px;
+}
+
+/* Typographie et alignement communs, sans toucher aux transformations
+ * utilisées pour ouvrir et fermer les fiches. */
+:root[data-orbit-shell] :is(button, input, select, textarea) {
+  font-family: var(--font);
+}
+:root[data-orbit-shell] :is(.stat .v, .film-metric b, .tile .hr, .op-card-hours, .op-week-metric b) {
+  font-variant-numeric: tabular-nums;
+}
+:root[data-orbit-shell] :is(#app header h1, #films-screen .film-brand h1, #launcher-screen .op-page-title, #settings-title, #p-name) {
+  font-family: var(--finish-display);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+:root[data-orbit-shell] :is(.orbit-kicker, .settings-section-title, .lbl) {
+  letter-spacing: .03em;
+}
+:root[data-orbit-shell] :is(.field, .btn, .settings-launcher, .theme-card, .setting-line) {
+  border-radius: var(--finish-radius-control);
+}
+:root[data-orbit-shell] :is(.field, .btn, .op-search, .op-button, #launcher-screen .op-filter-panel button) {
+  min-height: 40px;
+}
+:root[data-orbit-shell] :is(.field, .btn, .setting-line, .theme-card) {
+  border-color: var(--finish-edge);
+}
+:root[data-orbit-shell] :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+:root[data-orbit-shell] :is(.btn, .field, .theme-card):hover {
+  border-color: color-mix(in srgb, var(--accent) 48%, var(--finish-edge));
+}
+
+/* La même qualité de lecture sur les écrans secondaires de chaque thème. */
+:root[data-orbit-shell] #films-screen {
+  --film-bg: var(--bg);
+  --film-surface: var(--finish-surface);
+  --film-text: var(--finish-ink);
+  --film-muted: var(--finish-secondary);
+  --film-green: var(--accent);
+  --film-line: var(--finish-edge);
+}
+:root[data-orbit-shell] #launcher-screen#launcher-screen {
+  --op-bg: var(--bg);
+  --op-panel: var(--finish-surface);
+  --op-raised: var(--finish-raised);
+  --op-line: var(--finish-edge);
+  --op-muted: var(--finish-secondary);
+  --op-text: var(--finish-ink);
+  --op-accent: var(--accent);
+}
+:root[data-orbit-shell] :is(#panel, #settings-drawer, #add-dialog, #film-editor, #play-editor) {
+  border-color: var(--finish-edge);
+  border-radius: var(--finish-radius-panel);
+}
+:root[data-orbit-shell] :is(#grid, #resume) .tile {
+  border-color: var(--finish-edge);
+  border-radius: var(--finish-radius-card);
+  box-shadow: var(--finish-shadow);
+}
+:root[data-orbit-shell] :is(#grid, #resume) .tile:hover,
+:root[data-orbit-shell] :is(#grid, #resume) .tile:focus-visible {
+  border-color: color-mix(in srgb, var(--accent) 60%, var(--finish-edge));
+}
+:root[data-orbit-shell] #films-screen .film-poster,
+:root[data-orbit-shell] #launcher-screen .op-card-button {
+  border-radius: var(--finish-radius-card);
+  box-shadow: var(--finish-shadow);
+}
+:root[data-orbit-shell] #films-screen .film-filter[aria-pressed="true"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+:root[data-orbit-shell] #launcher-screen .op-filter[aria-pressed="true"] {
+  border-color: var(--accent);
+}
+:root[data-orbit-shell] #settings-drawer .theme-card[aria-pressed="true"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+:root[data-orbit-shell] #settings-drawer .settings-head {
+  background: var(--finish-surface);
+  border-bottom: 1px solid var(--finish-edge);
+}
+:root[data-orbit-shell] #settings-drawer .theme-card > strong {
+  color: var(--finish-ink);
+}
+
+/* Apple TV : images au premier plan, chrome discret et focus net. */
+:root:is([data-orbit-shell="apple-tv"], [data-orbit-shell="apple-tv-3d"]) #section-cards .section-card {
+  border-radius: var(--finish-radius-card);
+  box-shadow: var(--finish-shadow);
+}
+:root:is([data-orbit-shell="apple-tv"], [data-orbit-shell="apple-tv-3d"]) :is(#app .bar, #launcher-screen .op-sidebar) {
+  background: color-mix(in srgb, var(--bg) 80%, var(--surface));
+}
+:root:is([data-orbit-shell="apple-tv"], [data-orbit-shell="apple-tv-3d"]) #app #stats {
+  border: 1px solid var(--finish-edge);
+  border-radius: var(--finish-radius-panel);
+  background: var(--surface);
+}
+
+/* Liquid Glass : réfraction conservée, texte et boutons toujours lisibles. */
+:root[data-orbit-shell="liquid-glass"] :is(#settings-drawer, #panel, #film-editor, #play-editor) {
+  background: var(--finish-surface);
+  -webkit-backdrop-filter: blur(8px) saturate(150%);
+  backdrop-filter: blur(8px) saturate(150%);
+}
+:root[data-orbit-shell="liquid-glass"] :is(.btn, .field, .setting-line, #launcher-screen .op-filter) {
+  background: var(--finish-raised);
+  box-shadow: inset 0 1px 0 rgb(231 255 250 / .12);
+}
+
+/* Studio : surfaces mates, hiérarchie par les filets. */
+:root[data-orbit-shell="studio"] :is(#app #stats, #films-screen .film-overview, #launcher-screen .op-week-card) {
+  border: 1px solid var(--finish-edge);
+  background: var(--surface);
+  box-shadow: none;
+}
+:root[data-orbit-shell="studio"] :is(#section-cards .section-card, .tile, .film-poster) {
+  box-shadow: none;
+}
+
+/* Papier : marges d'imprimé, séparateurs fins, aucun effet de carte flottante. */
+:root:is([data-orbit-shell="papier"], [data-orbit-shell="papier-sombre"]) :is(#app #stats, #films-screen .film-overview) {
+  border-block: 1px solid var(--finish-edge);
+  border-radius: 0;
+  box-shadow: none;
+}
+:root:is([data-orbit-shell="papier"], [data-orbit-shell="papier-sombre"]) :is(#app .bar, #films-screen .film-controls) {
+  border-bottom: 1px solid var(--finish-edge);
+  box-shadow: none;
+}
+:root:is([data-orbit-shell="papier"], [data-orbit-shell="papier-sombre"]) :is(#grid .tile, #resume .tile) {
+  box-shadow: none;
+}
+
+/* Steam : densité utile et sélection visible dans les rangées. */
+:root[data-orbit-shell="steam-library"] :is(#app #stats, #films-screen .film-overview) {
+  border: 1px solid var(--finish-edge);
+  border-radius: var(--finish-radius-panel);
+  background: var(--surface);
+}
+:root[data-orbit-shell="steam-library"] :is(#grid .tile, #resume .tile) {
+  box-shadow: none;
+}
+:root[data-orbit-shell="steam-library"] :is(.btn, .field, #launcher-screen .op-button) {
+  box-shadow: none;
+}
+
+/* Chambre noire : planche-contact, vermillon réservé à la sélection. */
+:root[data-orbit-shell="chambre-noire"] :is(#app #stats, #films-screen .film-overview, #launcher-screen .op-week-card) {
+  border-block: 1px solid var(--finish-edge);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:root[data-orbit-shell="chambre-noire"] :is(#grid .tile, #resume .tile, #films-screen .film-poster) {
+  box-shadow: none;
+}
+
+/* Galerie : le cartel se distingue de l'image dans les trois collections. */
+:root:is([data-orbit-shell="galerie"], [data-orbit-shell="galerie-sombre"]) :is(#app #stats, #films-screen .film-overview, #launcher-screen .op-week-card) {
+  border: 1px solid var(--finish-edge);
+  border-radius: var(--finish-radius-card);
+  box-shadow: none;
+}
+:root:is([data-orbit-shell="galerie"], [data-orbit-shell="galerie-sombre"]) #launcher-screen .op-card-button {
+  border: 5px solid var(--finish-surface);
+  box-shadow: none;
+}
+
+/* Sillage : les jaquettes rythment l'écran ; les commandes restent sobres. */
+:root[data-orbit-shell="sillage"] :is(#app .bar, #films-screen .film-controls, #launcher-screen .op-topbar) {
+  border-bottom: 1px solid var(--finish-edge);
+  box-shadow: none;
+}
+:root[data-orbit-shell="sillage"] :is(#grid .tile, #resume .tile) {
+  box-shadow: none;
+}
+
+/* OLED : aucun pixel inutilement éclairé. */
+:root[data-orbit-shell="oled"] :is(#app #stats, #films-screen .film-overview, #launcher-screen .op-week-card) {
+  background: var(--finish-surface);
+  border: 1px solid var(--finish-edge);
+  box-shadow: none;
+}
+:root[data-orbit-shell="oled"] :is(#grid .tile, #resume .tile, #films-screen .film-poster, #launcher-screen .op-card-button) {
+  background-image: none;
+  box-shadow: none;
+}
+
+/* Ultima : voiles fumés tenus à distance du texte et des jaquettes. */
+:root[data-orbit-shell="ultima-transparent"] :is(#settings-drawer, #panel, #film-editor, #play-editor) {
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+:root[data-orbit-shell="ultima-transparent"] :is(.btn, .field, .setting-line, #launcher-screen .op-filter) {
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+}
+
+@media (max-width: 700px) {
+  :root[data-orbit-shell] :is(#app #stats, #films-screen .film-overview) {
+    gap: 0;
+  }
+  :root[data-orbit-shell] :is(.field, .btn, .op-button) {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-orbit-shell] :is(.btn, .field, .theme-card, .setting-line, .op-filter, .film-filter) {
+    transition: none !important;
+  }
+}

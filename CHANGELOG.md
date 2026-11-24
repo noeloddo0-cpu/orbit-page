@@ -2,6 +2,21 @@
 
 Les notes sont orientées usage. Les données personnelles ne sont jamais incluses dans ce fichier.
 
+## 1.0.36 — 24 novembre 2026
+
+### Finition des 13 thèmes
+
+- Les thèmes conservent leurs identités et leurs dispositions : Apple TV, Apple TV (Parallaxe), Liquid Glass, Studio, Papier et Papier sombre, Bibliothèque Steam, Chambre noire, Galerie et Galerie sombre, Sillage, OLED et Ultima transparent.
+- Les boutons, champs, cartes, fiches, réglages, films et Orbit Play partagent une hiérarchie plus régulière dans chaque thème. Les couleurs, formes et matières restent propres à chacun.
+- Le focus est plus visible au clavier ; les valeurs numériques sont alignées ; les tuiles gardent leurs animations d’ouverture et de fermeture.
+- Dans les réglages, les noms des thèmes restent lisibles sur fond clair, et l’en-tête masque correctement les cartes pendant le défilement.
+- La nouvelle feuille de style est conservée hors ligne par l’application web.
+
+### Qualité
+
+- Vérification visuelle des thèmes dans un profil isolé, sans utiliser les données personnelles.
+- **42 tests sur 42** réussis ; lint : 0 erreur et 3 avertissements préexistants dans `launcher.js`.
+
 ## 1.0.35 — 23 novembre 2026
 
 ### Ajout et import avec prévisualisation
