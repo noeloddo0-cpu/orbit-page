@@ -98,6 +98,27 @@ async function api(port) {
   };
 }
 
+test('les applications restent archivées sans interrompre une session de jeu ni gonfler ses heures',async t=>{
+  const dir=await fixture();
+  const file=path.join(dir,'library.json'), doc=JSON.parse(await readFile(file,'utf8'));
+  doc.games.push({n:'YouTube',s:5,m:900,kind:'game'},{n:'Netflix',s:2,m:60},{n:'Mon outil',s:2,m:45,kind:'app'});
+  const startAt=Date.now()-7200000;
+  doc.sessions.push({id:'ancienne-session',game:'YouTube',start:startAt,end:startAt+3600000,minutes:60});
+  await writeFile(file,JSON.stringify(doc));
+  const server=await start(dir);t.after(async()=>{await server.stop();await rm(dir,{recursive:true,force:true});});
+  const request=await api(server.port);
+  assert.equal((await request('POST','/api/session/start',{name:'Game One'})).status,200);
+  for(const name of ['YouTube','Netflix','Mon outil'])
+    assert.equal((await request('POST','/api/session/start',{name})).status,400);
+  const {data}=await request('GET','/api/state');
+  assert.equal(data.session.name,'Game One');
+  assert.equal(data.playDetails.youtube.kind,'app');assert.equal(data.playDetails['mon outil'].kind,'app');
+  assert.equal(data.games.find(g=>g.n==='YouTube').m,900);
+  assert(data.sessions.some(s=>s.game==='YouTube' && s.minutes===60));
+  assert.equal((await request('POST','/api/session/start',{name:'YouTubers Life'})).status,200);
+  assert.equal((await request('GET','/api/state')).data.session.name,'YouTubers Life');
+});
+
 test('les sessions sont créées, listées, éditées et supprimées avec révision', async t => {
   const dataDir = await fixture();
   const server = await start(dataDir);

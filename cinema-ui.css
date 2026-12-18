@@ -1,0 +1,212 @@
+/* Styles confined to the cinema workspace and its two dedicated dialogs. */
+#films-screen.oc-active {background:var(--bg);color:var(--fg);scrollbar-width:thin;scrollbar-color:var(--muted) var(--bg);scroll-padding-top:95px}
+#films-screen.oc-active>.film-shell{display:none!important}
+#films-screen .oc{
+  --paper:var(--fg);--ink:var(--bg);--dim:var(--muted);--amber:var(--ui-highlight,var(--accent));--line-oc:var(--line);
+  --gutter:clamp(24px,5.3vw,132px);--gap:clamp(14px,1.35vw,31px);--cols:7;
+  --ease:cubic-bezier(.23,1,.32,1);--soft:cubic-bezier(.215,.61,.355,1);
+  font:400 15px/1.45 var(--font);
+  color:var(--paper);min-height:100%;isolation:isolate;text-align:left;letter-spacing:normal;
+}
+.oc *{box-sizing:border-box}
+.oc [hidden]{display:none!important}
+.oc :is(h1,h2,p){margin:0;color:inherit}
+.oc :is(button,input,select){font:inherit;background:transparent;color:inherit;border:0;padding:0;min-width:0;box-shadow:none}
+.oc :is(button,select){cursor:pointer}
+.oc button{display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.3;letter-spacing:normal;transition:background-color .18s ease,color .18s ease,transform .2s var(--ease)}
+.oc button:active{transform:scale(.97)}
+.oc :is(button,input,select):focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+.oc svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.oc svg.oc-dots{stroke-width:3}
+.oc .oc-top,.oc nav,.oc-actions,.oc-row,.oc-heading,.oc-step,.oc .oc-tools,.oc .oc-intro,.oc-facts,.oc-sub,.oc-rating,.oc-searchbar,.oc-sortby,.oc-states,.oc-step .oc-dots{display:flex;align-items:center}
+.oc .oc-top{position:sticky;top:0;z-index:5;height:78px;padding:0 var(--gutter);justify-content:space-between;gap:22px;background:color-mix(in srgb,var(--bg) 96%,transparent);transition:background-color .22s var(--soft)}
+.oc-home .oc-top:not(.oc-solid){background:transparent}
+.oc .oc-brand{font-size:21px;letter-spacing:-.7px;gap:5px;flex-shrink:0}
+.oc-brand img{width:37px;margin-left:-4px;margin-right:3px}
+.oc .oc-brand span{color:var(--fg);font-weight:400}
+.oc nav{gap:clamp(17px,2.1vw,39px);overflow:auto;scrollbar-width:none}
+.oc nav button{position:relative;flex:none;color:var(--fg);font-weight:500;min-height:44px;font-size:15px}
+.oc nav button:after{content:"";position:absolute;inset:auto 0 0;height:2px;background:var(--amber);transform:scaleX(0);transition:transform .32s var(--ease)}
+.oc nav button[aria-pressed=true]:after{transform:scaleX(1)}
+.oc nav button:is([aria-pressed=true],:hover){color:var(--fg)}
+.oc-actions{gap:8px;position:relative;flex-shrink:0}
+.oc .oc-round{height:38px;width:38px;border-radius:50%;flex:none}
+.oc .oc-add,.oc .oc-primary,.oc .oc-secondary,#cinema-detail .cd-edit{padding:0 20px;height:43px;border-radius:28px;font-size:14px;font-weight:600;background:color-mix(in srgb,var(--fg) 9%,transparent);backdrop-filter:blur(16px);color:var(--fg)}
+.oc .oc-add{padding:0 16px;height:36px;border:1px solid var(--line);background:color-mix(in srgb,var(--fg) 9%,transparent)}
+.oc .oc-add svg,.oc .oc-secondary svg{width:16px}
+.oc .oc-round:hover,.oc .oc-add:hover,.oc .oc-secondary:hover{background:color-mix(in srgb,var(--fg) 16%,transparent)}
+.oc .oc-menu{position:absolute;right:0;top:47px;width:204px;padding:6px;border-radius:14px;background:var(--surface);border:1px solid var(--line-oc);transform-origin:top right;animation:ocIn .22s var(--soft)}
+#films-screen .oc .oc-menu button{display:flex;width:100%;padding:12px;justify-content:flex-start;background:none;border:0;font:500 14px "Segoe UI",sans-serif;border-radius:9px;color:var(--paper)}
+#films-screen .oc .oc-menu button:hover{background:color-mix(in srgb,var(--fg) 9%,transparent)}
+.oc #film-discord:not([hidden]){position:relative;z-index:2;background:var(--surface);margin:5px var(--gutter) 86px}
+.oc .oc-hero{position:relative;height:clamp(446px,36vw,715px);margin-top:-78px;overflow:hidden;isolation:isolate;background:var(--surface)}
+.oc .oc-scene{position:absolute;inset:0;background:var(--surface);animation:ocFade .42s var(--soft) both}
+.oc .oc-scene.oc-leave{animation:ocFade .38s var(--soft) reverse both;pointer-events:none}
+.oc .oc-scene>img,.oc .oc-resume img{position:absolute;right:0;top:0;width:76%;height:100%;object-fit:cover;opacity:0;transition:opacity .42s var(--soft)}
+.oc .oc-scene>img.oc-loaded,.oc .oc-resume img.oc-loaded{opacity:1}
+.oc .oc-scene:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,var(--ink) 0%,transparent 31%,transparent 70%,color-mix(in srgb,var(--bg) 85%,transparent)),linear-gradient(90deg,var(--bg) 0%,var(--bg) 24%,color-mix(in srgb,var(--bg) 74%,transparent) 39%,transparent 69%)}
+.oc .oc-scene.oc-framed{background:linear-gradient(110deg,var(--bg) 30%,var(--surface-2))}
+.oc .oc-framed>img{width:33%;right:10%;object-fit:contain;top:16%;height:75%}
+.oc .oc-hero-copy{position:absolute;left:var(--gutter);top:54%;transform:translateY(-50%);z-index:1;max-width:62%}
+.oc .oc-kicker{display:flex;align-items:center;gap:12px;color:var(--amber);font-size:14px;font-weight:600}
+.oc .oc-kicker:before{content:"";height:1px;width:28px;background:currentColor}
+.oc h1{font:400 clamp(44px,4.7vw,80px)/1.07 Georgia,serif;letter-spacing:-.046em}
+.oc .oc-scene h1{font-size:clamp(52px,6.35vw,126px);margin:14px 0 19px;text-wrap:balance;animation:ocIn .45s var(--ease) both}
+.oc .oc-scene h1.oc-long{font-size:clamp(28px,3.8vw,76px);max-width:86%;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.oc .oc-facts{gap:12px;color:var(--fg);font-size:15px;flex-wrap:wrap}
+.oc .oc-facts span{display:inline-flex;align-items:center;gap:12px}
+.oc .oc-facts span+span:before{content:"";width:3px;height:3px;border-radius:50%;background:var(--muted)}
+.oc .oc-row{margin-top:30px;gap:11px;animation:ocIn .42s .06s var(--ease) both}
+.oc .oc-primary,#cinema-detail .cd-edit{color:var(--bg);background:var(--fg);gap:15px;border:none;cursor:pointer}
+.oc .oc-primary:hover,#cinema-detail .cd-edit:hover{background:color-mix(in srgb,var(--fg) 84%,var(--bg))}
+.oc .oc-primary svg{width:17px}
+.oc .oc-step{position:absolute;right:var(--gutter);bottom:12%;gap:8px;z-index:2}
+.oc-step .oc-round{border:1px solid #ffffff4a;color:white;background:#0f0d0f80;backdrop-filter:blur(10px)}
+.oc-step .oc-dots{margin-right:12px}
+.oc-step .oc-dots button{width:27px;height:38px}
+.oc-step .oc-dots button:before{content:"";height:3px;width:21px;border-radius:4px;background:#ffffff60;transition:background-color .2s ease}
+.oc-step .oc-dots button:is(:hover,[aria-pressed=true]):before{background:#fff}
+.oc .oc-section,.oc .oc-intro,.oc .oc-grid,.oc .oc-tools,.oc .oc-log,.oc .tmdb-credit{margin-inline:var(--gutter)}
+.oc .oc-section{margin-top:34px}
+.oc .oc-hero+.oc-section{margin-top:8px}
+.oc .oc-pages{display:flex;margin-left:auto}
+.oc .oc-pages+.oc-link{margin-left:2px}
+.oc .oc-pages button:disabled{opacity:.35;cursor:default}
+.oc .oc-shows{margin:0 var(--gutter);display:grid;grid-template-columns:repeat(auto-fill,minmax(min(345px,100%),1fr));gap:var(--gap);animation:ocIn .35s var(--ease)}
+.oc .oc-show{display:flex;align-items:center;gap:6%;padding:5%;border-radius:15px;background:linear-gradient(115deg,var(--surface-2),var(--surface))}
+.oc .oc-portrait{width:39%;flex-shrink:0;border-radius:10px}
+.oc .oc-show-info{flex:1;min-width:0}
+.oc .oc-show-title{text-align:left;font:400 clamp(23px,2.1vw,38px)/1.07 Georgia,serif;letter-spacing:-.03em;display:block;margin:10px 0 25px;overflow-wrap:anywhere}
+.oc .oc-follow{font-size:13px;color:var(--paper);text-align:left}
+.oc .oc-follow svg{color:var(--amber);width:15px}
+.oc .oc-show-title:hover,.oc .oc-follow:hover{color:var(--amber)}
+body:has(#films-screen.oc-active.on) #settings-open{display:none!important}
+#films-screen.oc-active .oc{background:var(--ink)}
+.oc .tmdb-credit a{color:inherit}
+.oc .oc-art .oc-noart{max-width:100%;max-height:100%;overflow:hidden}
+#film-editor .film-manual-section[open]>*+*{margin-top:12px}
+#film-editor .film-manual-section summary{font-size:13px}
+.oc .oc-heading{gap:12px;min-height:38px;margin-bottom:15px}
+.oc h2{font:600 clamp(21px,1.67vw,34px)/1.2 "Segoe UI Variable Display","Segoe UI",sans-serif;letter-spacing:-.035em}
+.oc .oc-heading .oc-round{color:var(--dim);width:32px;height:32px}
+.oc .oc-heading .oc-round svg{width:16px}
+.oc .oc-link{margin-left:auto;color:var(--dim);gap:4px;font-size:14px}
+.oc .oc-link:hover{color:var(--fg)}.oc .oc-link svg{width:14px}
+.oc .oc-rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--cols) - 1)*var(--gap))/var(--cols));gap:var(--gap);overflow:auto;scroll-snap-type:x proximity;scrollbar-width:thin;scrollbar-color:transparent transparent;padding:6px;margin:-6px}
+.oc .oc-rail:hover{scrollbar-color:#ffffff30 transparent}
+.oc .oc-resumes{grid-auto-columns:calc((100% - var(--gap))/2)}
+.oc .oc-resume{border-radius:13px;overflow:hidden;position:relative;isolation:isolate;height:clamp(124px,9.3vw,196px);color:white;background:#292420;text-align:left;padding:0 clamp(20px,2vw,40px);justify-content:space-between}
+.oc .oc-resume img{width:74%;object-position:center 36%;transition:opacity .3s ease,transform .55s var(--ease)}
+.oc .oc-resume:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#201e20 27%,#201e20db 38%,#201e2033 78%,#17151a59)}
+.oc .oc-resume :is(.oc-copy,svg){position:relative;z-index:1}
+.oc .oc-resume svg{background:#0b0a0c80;backdrop-filter:blur(10px);border:1px solid #ffffff30;border-radius:50%;padding:9px;width:36px;height:36px}
+.oc .oc-copy{display:grid;gap:7px;min-width:0}
+.oc-copy strong,.oc-title{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;display:block;font-weight:600}
+.oc .oc-copy strong{font-size:clamp(19px,1.5vw,32px);letter-spacing:-.03em}
+.oc .oc-copy>span{font-size:14px;color:#d4cbca}
+.oc .oc-grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:30px var(--gap)}
+.oc .oc-card{display:block;width:100%;text-align:left;scroll-snap-align:start;align-self:start;border-radius:10px}
+.oc .oc-card:active,.oc .oc-resume:active{transform:scale(.985)}
+.oc .oc-art{width:100%;display:grid;place-items:center;overflow:hidden;aspect-ratio:2/3;background:var(--surface-2);isolation:isolate;border-radius:10px;position:relative;transition:transform .32s var(--ease)}
+.oc .oc-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s ease,transform .55s var(--ease)}
+.oc .oc-art img.oc-loaded{opacity:1}
+.oc .oc-title{font-size:15px;margin-top:12px;letter-spacing:-.015em}
+.oc .oc-noart{font:400 clamp(17px,1.5vw,32px)/1.1 Georgia,serif;text-align:center;padding:8%;text-wrap:balance;overflow-wrap:anywhere}
+.oc .oc-art:has(img) .oc-noart{visibility:hidden}
+.oc .oc-sub{gap:9px;justify-content:space-between;margin-top:5px;font-size:13px;color:var(--dim)}
+.oc .oc-rating{color:var(--amber);font-variant-numeric:tabular-nums;gap:6px}
+.oc .oc-star{fill:currentColor;width:13px;height:13px}
+.oc .oc-intro{gap:18px;margin-block:36px 29px;align-items:baseline}
+.oc .oc-total{font-weight:500;color:var(--dim);font-size:19px}
+.oc .oc-tools{gap:15px;margin-bottom:30px;flex-wrap:wrap}
+.oc .oc-states{gap:5px}.oc .oc-states:empty{display:none}
+.oc .oc-states button{font-weight:500;border-radius:28px;height:38px;padding:0 17px;color:var(--fg);background:color-mix(in srgb,var(--fg) 9%,transparent);font-size:14px}
+.oc .oc-states button:hover{background:var(--line)}
+.oc .oc-states button[aria-pressed=true]{color:var(--ink);background:var(--paper)}
+.oc :is(.oc-searchbar,.oc-sortby){border-radius:24px;padding:0 16px;gap:9px;background:color-mix(in srgb,var(--fg) 9%,transparent);font-size:14px;color:var(--fg);position:relative}
+.oc .oc-searchbar{margin-left:auto;width:clamp(220px,19vw,385px)}
+.oc .oc-searchbar input{cursor:text;width:100%;height:40px}
+.oc .oc-sortby select{appearance:none;min-height:40px;padding:0 36px 0 40px;z-index:1}
+.oc .oc-sortby{padding:0}.oc .oc-sortby svg{position:absolute;left:16px}.oc .oc-sortby svg:last-child{left:auto;right:14px}
+.oc .oc-tools :is(svg){width:16px}
+.oc .oc-tools :is(input,select):focus-visible{outline:none}
+.oc .oc-tools label:focus-within{outline:1px solid var(--amber)}
+.oc .oc-sortby option{background:var(--surface)}
+.oc .oc-empty{grid-column:1/-1;color:var(--dim);text-align:center;padding:15vh 5vw}
+.oc .oc-month{margin:38px 0 14px}.oc .oc-month:first-letter{text-transform:uppercase}
+.oc .oc-entry{display:flex;width:100%;justify-content:start;gap:25px;padding:14px 18px;border-bottom:1px solid var(--line-oc);text-align:left}
+.oc .oc-entry .oc-art{width:56px;border-radius:5px;flex-shrink:0}.oc .oc-entry .oc-noart{font-size:11px}
+.oc .oc-entry .oc-copy{margin-right:auto}.oc .oc-entry .oc-copy strong{font-size:18px}
+.oc .oc-entry .oc-rating{white-space:nowrap}
+.oc .oc-day{width:47px;font:400 29px Georgia,serif;text-align:center;flex:none}
+.oc .oc-day small{display:block;font:400 13px "Segoe UI",sans-serif;color:var(--dim)}
+.oc .tmdb-credit{padding:65px 0 32px;text-align:left;color:var(--muted);font-size:12px}
+.oc :is(.oc-log,.oc-grid,.oc-rail){animation:ocIn .32s var(--ease) both}
+@media (hover:hover) and (pointer:fine){
+ .oc .oc-card:hover .oc-art{transform:translateY(-4px)}
+ .oc .oc-card:hover img,.oc .oc-resume:hover img{transform:scale(1.045)}
+ .oc .oc-entry:hover{background:color-mix(in srgb,var(--fg) 9%,transparent)}
+}
+body:has(.oc-active) :is(#cinema-detail,#film-editor){
+ 
+ --film-text:var(--fg);--film-green:var(--ui-highlight,var(--accent));--film-line:var(--line);--film-muted:var(--muted);
+ background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:19px;scrollbar-width:thin;
+ font:400 15px/1.45 "Segoe UI",sans-serif;animation:ocIn .32s cubic-bezier(.23,1,.32,1)
+}
+body:has(.oc-active) :is(#cinema-detail,#film-editor)::backdrop{background:#07070ac9;backdrop-filter:blur(14px)}
+body:has(.oc-active) #cinema-detail{width:min(980px,94vw)}
+#cinema-detail .cd-layout{align-items:center!important}
+#cinema-detail .cd-poster{border-radius:11px!important}
+#cinema-detail .cd-copy .cd-kind{color:var(--ui-highlight,var(--accent));font-weight:600}
+#cinema-detail .cd-copy .cd-personal dl{display:flex;flex-wrap:wrap;gap:6px 12px}
+#cinema-detail .cd-personal dt{width:40%}#cinema-detail .cd-personal dd{width:53%;text-align:right}
+#cinema-detail .cd-close{margin:6px}
+#film-editor .film-form-head h2{font:400 31px/1.1 Georgia,serif}
+#film-editor .film-form{padding:28px}
+#film-editor .film-form label{color:var(--fg);font-size:13px}
+#film-editor .film-form .field{background:var(--surface-2);color:var(--fg);border-radius:9px;border:1px solid var(--line);padding:10px 12px;min-height:40px;font:400 14px "Segoe UI",sans-serif}
+#film-editor .film-form .btn{border-radius:23px;padding:9px 16px;font-weight:500}
+#film-editor .film-form button[type=submit]{background:var(--fg);color:var(--bg)}
+@keyframes ocIn{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:none}}
+@keyframes ocFade{from{opacity:0}to{opacity:1}}
+@media(max-width:1250px){#films-screen .oc{--cols:6;--gutter:4vw}.oc nav{gap:18px}.oc .oc-top{gap:12px}.oc-actions{gap:3px}.oc .oc-add{padding:0 11px}}
+@media(max-width:1020px){
+ #films-screen .oc{--cols:5}
+ .oc .oc-top{height:109px;flex-wrap:wrap;gap:0;align-content:center}
+ .oc nav{order:3;flex:0 0 100%;gap:25px}.oc nav button{font-size:14px}
+ .oc .oc-hero{margin-top:-109px;height:465px}
+ .oc .oc-hero-copy{top:58%}
+ .oc .oc-states{width:100%}.oc .oc-searchbar{margin-left:0;flex:1}
+ .oc .oc-heading{margin-bottom:10px}.oc .oc-resume{height:120px}
+}
+@media(max-width:760px){
+ #films-screen .oc{--cols:4;--gutter:5vw;--gap:13px}
+ .oc .oc-hero-copy{max-width:88%;top:52%}.oc .oc-hero h1{font-size:clamp(41px,8.5vw,64px)}
+ .oc .oc-hero h1.oc-long{font-size:32px}
+ .oc .oc-hero .oc-step{bottom:4%;gap:4px}.oc .oc-hero .oc-step .oc-round{width:31px;height:31px}
+ .oc .oc-scene>img{width:124%;right:-10%}.oc .oc-scene:not(.oc-framed)>img{min-width:610px;right:min(-10%,-82px)}.oc .oc-scene:after{background:linear-gradient(180deg,color-mix(in srgb,var(--bg) 85%,transparent),transparent 25%,color-mix(in srgb,var(--bg) 74%,transparent) 66%,var(--ink)),linear-gradient(90deg,color-mix(in srgb,var(--bg) 60%,transparent),transparent)}
+ .oc .oc-scene.oc-framed>img{right:1%;width:60%}
+ .oc .oc-resumes{grid-auto-columns:85%}.oc .oc-section{margin-top:22px}
+ .oc .oc-row{margin-top:20px}.oc .oc-facts{gap:8px;font-size:13px}
+ .oc .oc-brand{font-size:18px}.oc .oc-brand img{width:30px}
+ .oc .oc-entry{gap:13px;padding:13px 0}.oc .oc-entry .oc-copy strong{font-size:15px}
+}
+@media(max-width:550px){
+ #films-screen .oc{--cols:3;--gap:10px}
+ .oc nav{gap:17px}.oc nav button{font-size:13px}.oc .oc-add{font-size:0;gap:0;padding:0;width:32px;height:32px}
+ .oc .oc-round{width:32px;height:32px}
+ .oc .oc-title,.oc .oc-sub{font-size:12px}
+ .oc .oc-grid{row-gap:22px}.oc .oc-states button{padding:0 11px;font-size:13px}
+ .oc .oc-tools{gap:9px}.oc .oc-tools label{font-size:13px}
+ .oc .oc-rail:not(.oc-resumes){grid-auto-columns:37%}
+ .oc .oc-resume{padding:0 14px}.oc .oc-copy>span{font-size:12px}
+ .oc .oc-primary,.oc .oc-secondary{font-size:13px;padding:0 15px}
+ .oc .oc-entry .oc-art{width:41px}.oc .oc-entry .oc-rating{font-size:12px;gap:4px}
+ .oc .oc-entry .oc-day{width:28px;font-size:22px}
+ .oc .oc-entry>svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ #films-screen .oc *,#cinema-detail[open],#film-editor[open]{animation:none!important;transition:none!important;transform:none!important}
+ #films-screen .oc .oc-hero-copy{transform:translateY(-50%)!important}
+ #films-screen .oc .oc-scene.oc-leave{display:none}
+}

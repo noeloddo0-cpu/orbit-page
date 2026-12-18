@@ -7,14 +7,25 @@
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.svg">
-<link rel="stylesheet" href="/launcher.css?v=play-hub-1">
+<link rel="stylesheet" href="/launcher.css?v=desktop-totals-114">
+<link rel="stylesheet" href="/desktop-gallery.css">
+<link rel="stylesheet" href="/library-panel.css">
+<link rel="stylesheet" href="/desktop-stories.css">
+<link rel="stylesheet" href="/desktop-visuals.css">
+<link rel="stylesheet" href="/themes/orbit-play/big-screen.css?v=collection-2">
 <link rel="stylesheet" href="/themes/collection-editions.css">
 <link rel="stylesheet" href="/themes/continue.css">
 <link rel="stylesheet" href="/themes/activity.css">
 <link rel="stylesheet" href="/themes/series-guide.css">
 <link rel="stylesheet" href="/themes/film-detail.css">
 <link rel="stylesheet" href="/themes/film-home.css">
-<link rel="stylesheet" href="/themes/statistics.css">
+<link rel="stylesheet" href="/statistics-hub.css">
+<link rel="stylesheet" href="/cinema-ui.css">
+<script src="/cinema-ui.js" defer></script>
+<link rel="stylesheet" href="/cinema-page.css">
+<link rel="stylesheet" href="/hub.css">
+<link rel="stylesheet" href="/home-studio.css">
+<script type="module" src="/cinema-page.js"></script>
 <link rel="stylesheet" href="/themes/launchbar.css?v=2">
 <title>Orbit | Ma bibliothèque</title>
 <meta property="og:type" content="website">
@@ -26,7 +37,21 @@
 <style id="orbit-shell-style"> .tmdb-credit { margin:32px 0 0;color:var(--film-muted);font-size:10px;line-height:1.5; }.tmdb-credit a { color:var(--film-muted);text-decoration:underline;text-underline-offset:3px; }.tmdb-credit a:hover { color:var(--film-green); } #film-posters-auto[aria-busy="true"] { opacity:.7;cursor:progress; }
 </style>
 <!--ORBIT_PREFS-->
-<script>window.__orbitThemeBoot=(()=>{const themes=window.__ORBIT_THEMES||{},prefs=window.__ORBIT_PREFERENCES||{};const ids=Object.keys(themes);let theme=ids.includes(prefs.theme)?prefs.theme:(ids.includes('apple-tv')?'apple-tv':ids[0]||'');let accent=/^#[\da-f]{6}$/i.test(prefs.accent||'')?prefs.accent:'';try{if(!window.__ORBIT_PREFERENCES){const saved=localStorage.getItem('orbit-theme');if(ids.includes(saved))theme=saved;accent=localStorage.getItem('orbit-accent')||accent;}}catch(e){}const prefersLight=()=>matchMedia('(prefers-color-scheme: light)').matches;const actual=()=>{const selected=themes[theme];return selected&&selected.systemVariants?(prefersLight()?selected.systemVariants.light:selected.systemVariants.dark):theme;};const current=()=>themes[actual()]||themes[theme]||{};const weakDevice=()=>((navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4);let appliedTokens=[];const apply=(animate=true)=>{const root=document.documentElement,selected=current(),effects=selected.effects||{},animations=selected.animations||{},tokens=selected.tokens||{},resolved=actual();root.dataset.orbitTheme=theme;root.dataset.orbitPalette=resolved;root.dataset.theme=theme==='liquid-glass'?'liquid-glass':theme==='apple-tv-3d'?'apple-tv-3d':'default';root.dataset.orbitIntroStyle=animations.introStyle||'cinema';root.dataset.orbitScanlines=String(!!effects.scanlines);root.dataset.orbitReflections=String(!!effects.reflections);root.style.colorScheme=effects.contrast==='light'?'light':'dark';for(const key of appliedTokens)if(!(key in tokens))root.style.removeProperty(key);appliedTokens=Object.keys(tokens).filter(key=>/^--[a-z0-9-]+$/i.test(key));for(const [key,value] of Object.entries(tokens)){if(/^--[a-z0-9-]+$/i.test(key)&&typeof value==='string')root.style.setProperty(key,value);}root.style.setProperty('--font',tokens['--font-family']||selected.typography?.family||'system-ui');root.style.setProperty('--orbit-background',tokens['--bg']||'#030304');const themeMeta=document.querySelector('meta[name="theme-color"]');if(themeMeta)themeMeta.content=tokens['--bg']||'#030304';root.style.setProperty('--theme-title-size',selected.typography?.titleSize||tokens['--title-size']||'inherit');root.style.setProperty('--theme-title-weight',String(selected.typography?.weight||500));root.style.setProperty('--theme-body-size',selected.typography?.bodySize||'15px');root.style.setProperty('--theme-change-ms',Math.max(250,Math.min(400,+animations.themeChangeMs||320))+'ms');root.style.setProperty('--anim-screen-ms',Math.max(180,Math.min(650,+animations.screenDurationMs||340))+'ms');root.style.setProperty('--anim-intro-ms',Math.max(800,Math.min(4500,+animations.introDurationMs||2600))+'ms');root.style.setProperty('--anim-hover-ms',Math.max(80,Math.min(500,+animations.hoverDurationMs||200))+'ms');root.style.setProperty('--anim-easing',animations.easing||'ease-out');root.style.setProperty('--anim-hover-scale',String(+animations.hoverScale||1.02));root.style.setProperty('--anim-focus-scale',String(+animations.focusScale||1.02));root.style.setProperty('--theme-backdrop',effects.blurOnLowPower&&weakDevice()?'none':(effects.backdropFilter||'none'));const activeAccent=accent||tokens['--accent']||'#b9c6ff';root.style.setProperty('--theme-accent',activeAccent);root.style.setProperty('--accent',activeAccent);root.style.setProperty('--orbit-accent',activeAccent);root.style.setProperty('--orbit-glow',`color-mix(in srgb, ${activeAccent} 24%, transparent)`);if(accent){root.style.setProperty('--theme-glow',`0 0 26px color-mix(in srgb, ${activeAccent} 32%, transparent)`);root.style.setProperty('--focus-ring',`0 0 0 3px color-mix(in srgb, ${activeAccent} 78%, transparent)`);}if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){root.classList.add('theme-changing');clearTimeout(root.__themeChangeTimer);root.__themeChangeTimer=setTimeout(()=>root.classList.remove('theme-changing'),Math.max(250,Math.min(400,+animations.themeChangeMs||320)));}else root.classList.remove('theme-changing');};apply(false);try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(themes[theme]?.systemVariants)apply(true);});}catch(e){}return{themes,actual,current,apply,get theme(){return theme},set theme(value){if(themes[value]){theme=value;apply(true)}},get accent(){return accent},set accent(value){accent=value||'';apply(true)}};})();</script>
+<script>window.__orbitThemeBoot=(()=>{
+// Keep the saved accent intact. Only substitute it for text on low-contrast surfaces.
+function readableAccent(accent,tokens){
+  const hex=/^#[0-9a-f]{6}$/i;
+  const luminance=c=>c.slice(1).match(/../g).reduce((sum,byte,i)=>{
+    const x=parseInt(byte,16)/255;
+    return sum+[.2126,.7152,.0722][i]*(x<=.04045?x/12.92:((x+.055)/1.055)**2.4);
+  },0);
+  const surfaces=[tokens['--bg'],tokens['--surface']].filter(c=>hex.test(c)).map(luminance);
+  return [accent,tokens['--accent']].find(c=>hex.test(c)&&surfaces.every(y=>{
+    const x=luminance(c);
+    return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)>=4.5;
+  }))||tokens['--fg']||'#fafafa';
+}
+const themes=window.__ORBIT_THEMES||{},prefs=window.__ORBIT_PREFERENCES||{};const ids=Object.keys(themes);let theme=ids.includes(prefs.theme)?prefs.theme:(ids.includes('apple-tv')?'apple-tv':ids[0]||'');let accent=/^#[\da-f]{6}$/i.test(prefs.accent||'')?prefs.accent:'';try{if(!window.__ORBIT_PREFERENCES){const saved=localStorage.getItem('orbit-theme');if(ids.includes(saved))theme=saved;accent=localStorage.getItem('orbit-accent')||accent;}}catch(e){}const prefersLight=()=>matchMedia('(prefers-color-scheme: light)').matches;const actual=()=>{const selected=themes[theme];return selected&&selected.systemVariants?(prefersLight()?selected.systemVariants.light:selected.systemVariants.dark):theme;};const current=()=>themes[actual()]||themes[theme]||{};const weakDevice=()=>((navigator.deviceMemory||8)<=4||(navigator.hardwareConcurrency||8)<=4);let appliedTokens=[];const apply=(animate=true)=>{const root=document.documentElement,selected=current(),effects=selected.effects||{},animations=selected.animations||{},tokens=selected.tokens||{},resolved=actual();root.dataset.orbitTheme=theme;root.dataset.orbitPalette=resolved;root.dataset.theme=theme==='liquid-glass'?'liquid-glass':theme==='apple-tv-3d'?'apple-tv-3d':'default';root.dataset.orbitIntroStyle=animations.introStyle||'cinema';root.dataset.orbitScanlines=String(!!effects.scanlines);root.dataset.orbitReflections=String(!!effects.reflections);root.style.colorScheme=effects.contrast==='light'?'light':'dark';for(const key of appliedTokens)if(!(key in tokens))root.style.removeProperty(key);appliedTokens=Object.keys(tokens).filter(key=>/^--[a-z0-9-]+$/i.test(key));for(const [key,value] of Object.entries(tokens)){if(/^--[a-z0-9-]+$/i.test(key)&&typeof value==='string')root.style.setProperty(key,value);}root.style.setProperty('--font',tokens['--font-family']||selected.typography?.family||'system-ui');root.style.setProperty('--orbit-background',tokens['--bg']||'#030304');const themeMeta=document.querySelector('meta[name="theme-color"]');if(themeMeta)themeMeta.content=tokens['--bg']||'#030304';root.style.setProperty('--theme-title-size',selected.typography?.titleSize||tokens['--title-size']||'inherit');root.style.setProperty('--theme-title-weight',String(selected.typography?.weight||500));root.style.setProperty('--theme-body-size',selected.typography?.bodySize||'15px');root.style.setProperty('--theme-change-ms',Math.max(250,Math.min(400,+animations.themeChangeMs||320))+'ms');root.style.setProperty('--anim-screen-ms',Math.max(180,Math.min(650,+animations.screenDurationMs||340))+'ms');root.style.setProperty('--anim-intro-ms',Math.max(800,Math.min(4500,+animations.introDurationMs||2600))+'ms');root.style.setProperty('--anim-hover-ms',Math.max(80,Math.min(500,+animations.hoverDurationMs||200))+'ms');root.style.setProperty('--anim-easing',animations.easing||'ease-out');root.style.setProperty('--anim-hover-scale',String(+animations.hoverScale||1.02));root.style.setProperty('--anim-focus-scale',String(+animations.focusScale||1.02));root.style.setProperty('--theme-backdrop',effects.blurOnLowPower&&weakDevice()?'none':(effects.backdropFilter||'none'));const activeAccent=accent||tokens['--accent']||'#b9c6ff';root.style.setProperty('--ui-highlight',readableAccent(activeAccent,tokens));root.style.setProperty('--theme-accent',activeAccent);root.style.setProperty('--accent',activeAccent);root.style.setProperty('--orbit-accent',activeAccent);root.style.setProperty('--orbit-glow',`color-mix(in srgb, ${activeAccent} 24%, transparent)`);if(accent){root.style.setProperty('--theme-glow',`0 0 26px color-mix(in srgb, ${activeAccent} 32%, transparent)`);root.style.setProperty('--focus-ring',`0 0 0 3px color-mix(in srgb, ${activeAccent} 78%, transparent)`);}if(animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){root.classList.add('theme-changing');clearTimeout(root.__themeChangeTimer);root.__themeChangeTimer=setTimeout(()=>root.classList.remove('theme-changing'),Math.max(250,Math.min(400,+animations.themeChangeMs||320)));}else root.classList.remove('theme-changing');};apply(false);try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',()=>{if(themes[theme]?.systemVariants)apply(true);});}catch(e){}return{themes,actual,current,apply,get theme(){return theme},set theme(value){if(themes[value]){theme=value;apply(true)}},get accent(){return accent},set accent(value){accent=value||'';apply(true)}};})();</script>
 <script>document.documentElement.dataset.orbitShell=window.__orbitThemeBoot.theme;document.documentElement.dataset.theme=window.__orbitThemeBoot.theme==='liquid-glass'?'liquid-glass':window.__orbitThemeBoot.theme==='apple-tv-3d'?'apple-tv-3d':'default';document.getElementById('orbit-shell-style').textContent=(window.__ORBIT_SHELL_CSS||{})[window.__orbitThemeBoot.theme]||'';</script>
 <style>
 /* Orbit: surfaces sobres, accents mesurés, rythmes espacés. */
@@ -133,6 +158,7 @@ select.field { appearance: none; cursor: pointer; padding-right: 14px; }
 .empty .btn { margin-top: 10px; }
 #veil { position: fixed; inset: 0; background: rgba(0,0,0,.6); opacity: 0; pointer-events: none; transition: opacity 300ms; z-index: 20; }
 #op-game-layer { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; }
+#panel #p-sess[hidden] { display: none !important; }
 #op-game-layer::backdrop { background: rgb(0 0 0 / 60%); }
 #veil.on { opacity: 1; pointer-events: auto; }
 #panel { position: fixed; inset: 0; margin: auto; height: fit-content; max-height: calc(100% - 24px); width: min(520px, calc(100% - 24px)); background: var(--glass);
@@ -182,7 +208,7 @@ select.field { appearance: none; cursor: pointer; padding-right: 14px; }
 .tile { background: linear-gradient(145deg, rgba(255,255,255,.13), rgba(255,255,255,.04) 55%, rgba(255,255,255,.08));
   border: 1px solid var(--gl-bd); box-shadow: var(--gl-hi), 0 12px 32px -14px rgba(0,0,0,.85); overflow: hidden; }
 .tile::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 300ms;
-  background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.26), rgba(255,255,255,0) 62%); }
+  background: none; }
 .tile:hover::before, .tile:focus-visible::before { opacity: 1; }
 .tile:hover, .tile:focus-visible { background: linear-gradient(145deg, rgba(255,255,255,.18), rgba(255,255,255,.06) 55%, rgba(255,255,255,.11)); box-shadow: var(--gl-hi), 0 22px 44px -16px rgba(0,0,0,.9); }
 .tile.live { box-shadow: var(--gl-hi), 0 0 0 1.5px var(--s-termine); }
@@ -362,7 +388,7 @@ html.panel-closing .tile:hover, html.panel-closing .tile:focus-visible { transfo
 .orbit-cards { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:clamp(9px,1.25vw,17px); align-items:stretch; }
 .section-card { min-width:0; min-height:clamp(190px,17vw,238px); position:relative; isolation:isolate; overflow:hidden; display:flex; flex-direction:column; justify-content:space-between; padding:clamp(15px,1.6vw,22px); text-align:left; color:#f1f1f3; border:1px solid rgba(255,255,255,.09); border-radius:20px; background:linear-gradient(155deg,rgba(255,255,255,.045),rgba(255,255,255,.016)); box-shadow:inset 0 1px 0 rgba(255,255,255,.035); transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)); transition:transform 200ms ease-out,border-color 220ms,background 220ms,box-shadow 220ms; }
 .section-card[data-active="true"] { cursor:pointer; border-color:rgba(255,255,255,.17); background:linear-gradient(155deg,rgba(28,30,39,.92),rgba(15,16,22,.7)); }
-.section-card[data-active="true"]::before { content:"";position:absolute;z-index:-1;inset:0;background:radial-gradient(260px circle at var(--mx,82%) var(--my,24%),var(--orbit-glow),transparent 70%);opacity:.65;transition:opacity 200ms; }
+.section-card[data-active="true"]::before { content:"";position:absolute;z-index:-1;inset:0;background:none;opacity:.65;transition:opacity 200ms; }
 .section-card[data-active="true"]::after { content:"";position:absolute;z-index:-1;right:-28%;top:50%;width:78%;aspect-ratio:1;border:1px solid color-mix(in srgb,var(--orbit-accent) 18%,transparent);border-radius:50%;transform:translateY(-50%);box-shadow:0 0 0 18px color-mix(in srgb,var(--orbit-accent) 3%,transparent),0 0 0 42px color-mix(in srgb,var(--orbit-accent) 2%,transparent),inset 0 0 55px color-mix(in srgb,var(--orbit-accent) 7%,transparent);transition:transform 400ms ease-out; }
 .section-card[data-active="true"] .section-icon { color:var(--orbit-accent); }
 .section-card[data-active="true"]:hover,.section-card[data-active="true"]:focus-visible { transform:perspective(900px) rotateX(var(--tilt-x,0deg)) rotateY(var(--tilt-y,0deg)) translateY(-5px) scale(1.018); border-color:color-mix(in srgb,var(--orbit-accent) 38%,transparent); box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 22px 48px rgba(0,0,0,.35),0 0 34px color-mix(in srgb,var(--orbit-accent) 6%,transparent); }
@@ -516,7 +542,13 @@ header { padding-top:max(38px,calc(env(safe-area-inset-top,0px) + 28px)); paddin
 .theme-grid { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px; }
 .theme-card { min-height:86px;position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:12px;border:1px solid rgba(255,255,255,.14);border-radius:15px;color:var(--theme-fg,#fff);background:linear-gradient(145deg,var(--theme-surface),var(--theme-bg));text-align:left;cursor:pointer;transition:transform 160ms,border-color 160ms,box-shadow 160ms; }
 .theme-card:hover { transform:translateY(-2px); }
-.theme-card[aria-pressed="true"] { border-color:var(--orbit-accent);box-shadow:0 0 0 1px var(--orbit-accent),0 0 22px color-mix(in srgb,var(--orbit-accent) 18%,transparent); }
+.theme-card[aria-pressed="true"] { border-color:var(--ui-highlight);box-shadow:0 0 0 1px var(--ui-highlight); }
+#settings-drawer .settings-head { z-index:4;background:var(--surface); }
+#settings-drawer .settings-head .orbit-kicker { color:var(--ui-highlight); }
+#settings-drawer .setting-line input { accent-color:var(--ui-highlight); }
+#settings-drawer .theme-card strong { color:var(--fg);text-shadow:none; }
+#settings-drawer .theme-check { background:var(--fg);color:var(--bg); }
+#settings-drawer .theme-card:focus-visible { outline-color:var(--ui-highlight); }
 .theme-card strong { font-size:13px;font-weight:600; }
 .theme-preview { display:flex;gap:4px; }
 .theme-preview i { width:15px;height:15px;border:1px solid rgba(255,255,255,.24);border-radius:50%; }
@@ -615,7 +647,7 @@ header { padding-top:max(38px,calc(env(safe-area-inset-top,0px) + 28px)); paddin
 .tile .cover-skeleton { position:absolute;inset:0;z-index:0;background:linear-gradient(110deg,rgba(255,255,255,.025) 25%,rgba(255,255,255,.09) 38%,rgba(255,255,255,.025) 55%);background-size:220% 100%;animation:skeleton-shimmer 1400ms linear infinite; }
 @keyframes skeleton-shimmer { to { background-position-x:-220%; } }
 .tile:has(.cv:not(.is-loaded)) .shade { opacity:.7; }
-.tile::before { background:radial-gradient(240px circle at var(--mx,50%) var(--my,20%),rgba(255,255,255,.18),transparent 68%); }
+.tile::before { background:none; }
 .tile:focus-visible,.section-card:focus-visible,.shell-nav-item:focus-visible { animation:focus-ring-in var(--duration-fast) ease-out both; }
 @keyframes focus-ring-in { from { outline-offset:1px; } to { outline-offset:4px; } }
 :root[data-effects-quality="light"] { --effects-blur:0px;--ambient-opacity:0; }
@@ -1052,8 +1084,10 @@ html[data-orbit-mini="1"] #launcher-screen .op-hero.op-with-recent{grid-template
 <div id="intro-screen" role="button" tabindex="0" aria-label="Passer l’introduction Orbit"><div class="intro-lockup"><img class="orbit-mark" data-app-logo src="/icon.svg" alt=""><span class="intro-name" data-app-name>orbit</span></div></div>
 <button class="settings-launcher" id="settings-open" type="button" aria-label="Ouvrir les réglages" title="Réglages" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 1 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 1 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 1 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 1 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 1 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 1 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 1 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 1 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/></svg></button>
 <div id="settings-veil" hidden></div>
-<aside id="settings-drawer" role="dialog" aria-modal="true" aria-labelledby="settings-title" aria-hidden="true" hidden><header class="settings-head"><div><div class="orbit-kicker">Personnalisation</div><h2 id="settings-title">Réglages</h2></div><button class="btn" id="settings-close" type="button" aria-label="Retour au menu précédent">← Retour</button></header><section class="settings-section"><div class="settings-section-title">Apparence</div><div class="theme-grid" id="theme-grid"></div><button class="btn theme-replay" id="replay-intro" type="button">↻ Rejouer l’intro</button></section><section class="settings-section"><label class="setting-line" for="sound-volume"><span><b>Volume du son</b><small>Petit son à l’ouverture de la bibliothèque</small></span><input id="sound-volume" type="range" min="0" max="100" value="7"></label><label class="setting-line" for="intro-toggle"><span><b>Intro Orbit</b><small>Afficher l’intro au lancement</small></span><input id="intro-toggle" type="checkbox" checked></label><label class="setting-line" for="accent-color"><span><b>Couleur d’accent</b><small>Personnalise la couleur principale</small></span><input id="accent-color" type="color" aria-label="Choisir la couleur d’accent"></label></section><section class="settings-section"><label class="setting-line" for="effects-quality"><span><b>Qualité des effets</b><small>Animations et flou</small></span><select id="effects-quality" class="field"><option value="max">Max</option><option value="balanced">Équilibré</option><option value="light">Léger</option></select></label><label class="setting-line" id="glass-quality-line" for="glass-quality"><span><b>Qualité du verre</b><small>Réfraction des tuiles Liquid Glass</small></span><select id="glass-quality" class="field"><option value="max">Max</option><option value="balanced">Équilibré</option><option value="light">Léger</option></select></label></section><section class="settings-section"><label class="setting-line" for="tile-size"><span><b>Taille des tuiles</b><small>Choisis leur taille dans la bibliothèque</small></span><select id="tile-size" class="field"><option value="small">Petite</option><option value="medium">Moyenne</option><option value="large">Grande</option></select></label><label class="setting-line" for="tv-mode-toggle"><span><b>Mode TV / manette</b><small>Grands textes, focus visible et navigation aux flèches</small></span><input id="tv-mode-toggle" type="checkbox"></label><label class="setting-line" id="mini-mode-line" for="mini-mode-toggle"><span><b>Mini-mode</b><small>Fenêtre compacte, toujours au-dessus des autres</small></span><input id="mini-mode-toggle" type="checkbox"></label></section><section class="settings-section"><div class="settings-section-title">Profils</div><div id="profile-settings-list" class="profile-settings-list"></div><p class="profile-hint">Les profils partagent la même bibliothèque et les mêmes heures.</p><div class="profile-add-row"><input id="profile-name-input" class="field" type="text" maxlength="60" placeholder="Nom du profil" aria-label="Nom du nouveau profil"><button id="profile-add" class="btn" type="button">Ajouter</button></div></section><section class="settings-section"><div class="settings-section-title">Informations</div><p class="profile-hint"><a href="/mentions-legales">Mentions légales</a> · <a href="/confidentialite">Confidentialité</a> · <a href="https://github.com/noeloddo0-cpu/orbit-page/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer">Nouveautés</a></p></section><section class="settings-section"><div class="settings-section-title">Affiches de films</div><p class="profile-hint">Orbit cherche les affiches par titre dans TMDB. Ajoute une clé de lecture gratuite pour activer la recherche.</p><label class="setting-line" for="tmdb-key"><span><b>Clé API TMDB</b><small id="tmdb-key-status">Conservée uniquement sur cet appareil</small></span><input class="field" id="tmdb-key" type="password" autocomplete="off" placeholder="Clé de lecture TMDB" aria-label="Clé de lecture API TMDB"></label><div class="profile-add-row data-actions"><button class="btn" id="tmdb-key-save" type="button">Enregistrer la clé</button><button class="btn" id="tmdb-key-clear" type="button">Effacer</button><a class="btn" href="https://www.themoviedb.org/settings/api" target="_blank" rel="noreferrer">Obtenir une clé</a></div></section><section class="settings-section"><div class="settings-section-title">Données et sauvegardes</div><p class="profile-hint">Une copie vérifiée est créée au lancement et chaque jour. Les cinq sauvegardes manuelles les plus récentes sont protégées de la rotation.</p><div class="profile-add-row data-actions"><button class="btn" id="data-export" type="button">Exporter</button><button class="btn" id="data-import" type="button">Importer</button></div><div class="profile-add-row data-actions"><button class="btn" id="data-restore" type="button">Restaurer un backup</button><button class="btn" id="data-folder" type="button">Ouvrir le dossier</button></div><div class="profile-add-row data-actions"><button class="btn" id="data-backup-now" type="button">Créer une sauvegarde</button><button class="btn" id="data-verify" type="button">Tester la dernière</button></div><p class="profile-hint" id="data-message" role="status" aria-live="polite"></p></section><section class="settings-section" id="health-section"><div class="settings-section-title">Santé des données</div><p class="profile-hint">Analyse locale et corrections réversibles. Rien n'est supprimé : Orbit rattache, archive ou reclasse, avec prévisualisation avant application.</p><div class="health-toolbar"><button class="btn" id="health-run" type="button">Analyser les données</button><button class="btn" id="health-copy" type="button">Copier le diagnostic</button><button class="btn" id="health-export-json" type="button">Exporter JSON</button><button class="btn" id="health-export-csv" type="button">Exporter CSV</button></div><div id="health-report" class="health-summary" hidden></div><div id="health-anomalies" class="health-groups"></div><div id="health-journal" class="health-journal" hidden></div><p class="profile-hint" id="health-message" role="status" aria-live="polite">Analyse non lancée.</p></section><section id="orbit-update-settings" class="settings-section" hidden><div class="settings-section-title">Mises à jour</div><button type="button" class="btn" id="orbit-update-check">Vérifier les mises à jour</button><p class="profile-hint" role="status" id="orbit-update-status"></p></section><p class="settings-foot">Tes choix sont enregistrés sur cet ordinateur. · <a href="https://github.com/noeloddo0-cpu/orbit-page/blob/main/CHANGELOG.md">Nouveautés</a></p></aside><dialog id="health-preview" aria-labelledby="health-preview-title"><div class="health-dialog-head"><h2 id="health-preview-title">Correction</h2><button class="btn" id="health-preview-close" type="button">Fermer</button></div><div class="health-dialog-body"><p id="health-preview-summary"></p><div id="health-preview-target"></div><div id="health-preview-changes" class="health-changes" hidden></div><div id="health-preview-warnings" class="health-warning" hidden></div></div><div class="health-dialog-actions"><button class="btn" id="health-preview-cancel" type="button">Annuler</button><button class="btn" id="health-preview-ok" type="button">Prévisualiser</button></div></dialog><dialog id="health-ignore" aria-labelledby="health-ignore-title"><form id="health-ignore-form"><div class="health-dialog-head"><h2 id="health-ignore-title">Ignorer cette anomalie</h2><button class="btn" id="health-ignore-close" type="button">Fermer</button></div><div class="health-dialog-body"><p id="health-ignore-label"></p><label for="health-ignore-reason">Justification (obligatoire, conservée localement)<textarea class="field" id="health-ignore-reason" maxlength="300" rows="3" required placeholder="Ex. faux positif vérifié le 23 novembre"></textarea></label><p class="profile-hint">L'anomalie reste dans les fichiers et peut être réaffichée à tout moment.</p></div><div class="health-dialog-actions"><button class="btn" id="health-ignore-cancel" type="button">Annuler</button><button class="btn" type="submit">Ignorer</button></div></form></dialog>
-<main id="home-screen" class="orbit-screen on" aria-label="Menu principal"><div class="orbit-home"><div class="orbit-top"><div class="orbit-brand"><img class="orbit-mark" data-app-logo src="/icon.svg" alt=""><span data-app-name>orbit</span></div><button class="btn" id="install-app" type="button" hidden>Installer</button></div><div class="orbit-kicker">Espace personnel</div><h1 class="orbit-title">Choisissez un espace</h1><p class="orbit-lead">Votre collection et vos prochaines découvertes.</p><div class="orbit-cards" id="section-cards"></div><div class="orbit-footer">D’autres sections arriveront ici.<br><a href="/mentions-legales">Mentions légales</a> · <a href="/confidentialite">Confidentialité</a></div></div></main>
+<aside id="settings-drawer" role="dialog" aria-modal="true" aria-labelledby="settings-title" aria-hidden="true" hidden><header class="settings-head"><div><div class="orbit-kicker">Personnalisation</div><h2 id="settings-title">Réglages</h2></div><button class="btn" id="settings-close" type="button" aria-label="Retour au menu précédent">← Retour</button></header><section class="settings-section"><div class="settings-section-title">Apparence</div><div class="theme-grid" id="theme-grid"></div>
+<label class="setting-line"><span><b>Accueil classique</b><small>Utiliser la mise en page d’origine du thème</small></span><input id="theme-classic-home" type="checkbox" disabled></label>
+<label class="setting-line"><span><b>Bibliothèque classique</b><small>Utiliser la grille ou la liste du thème</small></span><input id="theme-classic-library" type="checkbox" disabled></label><button class="btn" type="button" id="op-settings-link">Options du lanceur</button><button class="btn theme-replay" id="replay-intro" type="button">↻ Rejouer l’intro</button></section><section class="settings-section"><label class="setting-line" for="sound-volume"><span><b>Volume du son</b><small>Petit son à l’ouverture de la bibliothèque</small></span><input id="sound-volume" type="range" min="0" max="100" value="7"></label><label class="setting-line" for="intro-toggle"><span><b>Intro Orbit</b><small>Afficher l’intro au lancement</small></span><input id="intro-toggle" type="checkbox" checked></label><label class="setting-line" for="accent-color"><span><b>Couleur d’accent</b><small>Personnalise la couleur principale</small></span><input id="accent-color" type="color" aria-label="Choisir la couleur d’accent"></label></section><section class="settings-section"><label class="setting-line" for="effects-quality"><span><b>Qualité des effets</b><small>Animations et flou</small></span><select id="effects-quality" class="field"><option value="max">Max</option><option value="balanced">Équilibré</option><option value="light">Léger</option></select></label><label class="setting-line" id="glass-quality-line" for="glass-quality"><span><b>Qualité du verre</b><small>Réfraction des tuiles Liquid Glass</small></span><select id="glass-quality" class="field"><option value="max">Max</option><option value="balanced">Équilibré</option><option value="light">Léger</option></select></label></section><section class="settings-section"><label class="setting-line" for="tile-size"><span><b>Taille des tuiles</b><small>Choisis leur taille dans la bibliothèque</small></span><select id="tile-size" class="field"><option value="small">Petite</option><option value="medium">Moyenne</option><option value="large">Grande</option></select></label><label class="setting-line" for="tv-mode-toggle"><span><b>Mode TV / manette</b><small>Grands textes, focus visible et navigation aux flèches</small></span><input id="tv-mode-toggle" type="checkbox"></label><label class="setting-line" id="mini-mode-line" for="mini-mode-toggle"><span><b>Mini-mode</b><small>Fenêtre compacte, toujours au-dessus des autres</small></span><input id="mini-mode-toggle" type="checkbox"></label></section><section class="settings-section"><div class="settings-section-title">Profils</div><div id="profile-settings-list" class="profile-settings-list"></div><p class="profile-hint">Les profils partagent la même bibliothèque et les mêmes heures.</p><div class="profile-add-row"><input id="profile-name-input" class="field" type="text" maxlength="60" placeholder="Nom du profil" aria-label="Nom du nouveau profil"><button id="profile-add" class="btn" type="button">Ajouter</button></div></section><section class="settings-section"><div class="settings-section-title">Informations</div><p class="profile-hint"><a href="/mentions-legales">Mentions légales</a> · <a href="/confidentialite">Confidentialité</a> · <a href="https://github.com/noeloddo0-cpu/orbit-page/blob/main/CHANGELOG.md" target="_blank" rel="noreferrer">Nouveautés</a></p></section><section class="settings-section"><div class="settings-section-title">Affiches de films</div><p class="profile-hint">Orbit cherche les affiches par titre dans TMDB. Ajoute une clé de lecture gratuite pour activer la recherche.</p><label class="setting-line" for="tmdb-key"><span><b>Clé API TMDB</b><small id="tmdb-key-status">Conservée uniquement sur cet appareil</small></span><input class="field" id="tmdb-key" type="password" autocomplete="off" placeholder="Clé de lecture TMDB" aria-label="Clé de lecture API TMDB"></label><div class="profile-add-row data-actions"><button class="btn" id="tmdb-key-save" type="button">Enregistrer la clé</button><button class="btn" id="tmdb-key-clear" type="button">Effacer</button><a class="btn" href="https://www.themoviedb.org/settings/api" target="_blank" rel="noreferrer">Obtenir une clé</a></div></section><section class="settings-section"><div class="settings-section-title">Données et sauvegardes</div><p class="profile-hint">Une copie vérifiée est créée au lancement et chaque jour. Les cinq sauvegardes manuelles les plus récentes sont protégées de la rotation.</p><div class="profile-add-row data-actions"><button class="btn" id="data-export" type="button">Exporter</button><button class="btn" id="data-import" type="button">Importer</button></div><div class="profile-add-row data-actions"><button class="btn" id="data-restore" type="button">Restaurer un backup</button><button class="btn" id="data-folder" type="button">Ouvrir le dossier</button></div><div class="profile-add-row data-actions"><button class="btn" id="data-backup-now" type="button">Créer une sauvegarde</button><button class="btn" id="data-verify" type="button">Tester la dernière</button></div><p class="profile-hint" id="data-message" role="status" aria-live="polite"></p></section><section class="settings-section" id="health-section"><div class="settings-section-title">Santé des données</div><p class="profile-hint">Analyse locale et corrections réversibles. Rien n'est supprimé : Orbit rattache, archive ou reclasse, avec prévisualisation avant application.</p><div class="health-toolbar"><button class="btn" id="health-run" type="button">Analyser les données</button><button class="btn" id="health-copy" type="button">Copier le diagnostic</button><button class="btn" id="health-export-json" type="button">Exporter JSON</button><button class="btn" id="health-export-csv" type="button">Exporter CSV</button></div><div id="health-report" class="health-summary" hidden></div><div id="health-anomalies" class="health-groups"></div><div id="health-journal" class="health-journal" hidden></div><p class="profile-hint" id="health-message" role="status" aria-live="polite">Analyse non lancée.</p></section><section id="orbit-update-settings" class="settings-section" hidden><div class="settings-section-title">Mises à jour</div><button type="button" class="btn" id="orbit-update-check">Vérifier les mises à jour</button><p class="profile-hint" role="status" id="orbit-update-status"></p><details id="orbit-update-channel" hidden><summary>Source des mises à jour</summary><p id="orbit-update-source"></p><button type="button" class="btn" id="orbit-update-local">Choisir le dossier des versions locales</button><button type="button" class="btn" id="orbit-update-github" hidden>Utiliser GitHub</button></details></section><p class="settings-foot">Tes choix sont enregistrés sur cet ordinateur. · <a href="https://github.com/noeloddo0-cpu/orbit-page/blob/main/CHANGELOG.md">Nouveautés</a></p></aside><dialog id="health-preview" aria-labelledby="health-preview-title"><div class="health-dialog-head"><h2 id="health-preview-title">Correction</h2><button class="btn" id="health-preview-close" type="button">Fermer</button></div><div class="health-dialog-body"><p id="health-preview-summary"></p><div id="health-preview-target"></div><div id="health-preview-changes" class="health-changes" hidden></div><div id="health-preview-warnings" class="health-warning" hidden></div></div><div class="health-dialog-actions"><button class="btn" id="health-preview-cancel" type="button">Annuler</button><button class="btn" id="health-preview-ok" type="button">Prévisualiser</button></div></dialog><dialog id="health-ignore" aria-labelledby="health-ignore-title"><form id="health-ignore-form"><div class="health-dialog-head"><h2 id="health-ignore-title">Ignorer cette anomalie</h2><button class="btn" id="health-ignore-close" type="button">Fermer</button></div><div class="health-dialog-body"><p id="health-ignore-label"></p><label for="health-ignore-reason">Justification (obligatoire, conservée localement)<textarea class="field" id="health-ignore-reason" maxlength="300" rows="3" required placeholder="Ex. faux positif vérifié le 23 novembre"></textarea></label><p class="profile-hint">L'anomalie reste dans les fichiers et peut être réaffichée à tout moment.</p></div><div class="health-dialog-actions"><button class="btn" id="health-ignore-cancel" type="button">Annuler</button><button class="btn" type="submit">Ignorer</button></div></form></dialog>
+<main id="home-screen" class="orbit-screen on" aria-label="Menu principal"><div class="orbit-home"><div class="orbit-top"><div class="orbit-brand"><img class="orbit-mark" data-app-logo src="/icon.svg" alt=""><span data-app-name>orbit</span></div><button class="btn" id="orbit-update-restart" type="button" hidden>Redémarrer pour mettre à jour</button><button class="btn" id="install-app" type="button" hidden>Installer</button></div><div class="orbit-kicker">Espace personnel</div><h1 class="orbit-title">Choisissez un espace</h1><p class="orbit-lead">Votre collection et vos prochaines découvertes.</p><div class="orbit-cards" id="section-cards"></div><div class="orbit-footer">D’autres sections arriveront ici.<br><a href="/mentions-legales">Mentions légales</a> · <a href="/confidentialite">Confidentialité</a></div></div></main>
 <main id="films-screen" aria-label="Films et séries"><div class="film-shell"><header class="film-top"><div class="film-brand"><h1>Films & séries</h1><span>Votre journal de visionnage</span></div><div class="film-actions"><button class="btn" id="films-back" type="button">← Menu</button><button class="btn" id="film-posters-auto" type="button">Affiches auto</button><button class="btn" id="film-add" type="button">＋ Ajouter</button></div></header><div id="film-discord" hidden><p id="film-discord-title" role="status"></p><button class="btn" type="button" id="film-discord-action" hidden></button></div><section class="film-overview" hidden aria-label="Statistiques de visionnage"><div class="film-metric"><b id="film-count">0</b><span>Dans la collection</span></div><div class="film-metric"><b id="film-watchlist-count">0</b><span>À voir</span></div><div class="film-metric"><b id="film-watching-count">0</b><span>En cours</span></div><div class="film-metric"><b id="film-watched-count">0</b><span>Vus</span></div><div class="film-metric"><b id="film-average"> - </b><span>Note moyenne</span></div></section><div class="film-controls"><nav class="film-filters" id="film-filters" aria-label="Filtrer les films et séries"><button class="film-filter" type="button" data-film-filter="home" aria-pressed="true">Accueil</button><button class="film-filter" type="button" data-film-filter="all" aria-pressed="false">Collection</button><button class="film-filter" type="button" data-film-filter="film" aria-pressed="false">Films</button><button class="film-filter" type="button" data-film-filter="series" aria-pressed="false">Séries</button><button class="film-filter" type="button" data-film-filter="watchlist" aria-pressed="false">Watchlist</button><button class="film-filter" type="button" data-film-filter="watching" aria-pressed="false">En cours</button><button class="film-filter" type="button" data-film-filter="watched" aria-pressed="false">Vus</button><button class="film-filter" type="button" data-film-filter="diary" aria-pressed="false">Journal</button></nav><div class="film-search-sort" hidden><input class="field" id="film-search" type="search" placeholder="Rechercher un titre…" aria-label="Rechercher un film ou une série"><select class="field" id="film-sort" aria-label="Trier la collection"><option value="recent">Ajouts récents</option><option value="title">Titre</option><option value="year">Année</option><option value="rating">Note</option></select></div></div><div id="cinema-home">
   <section aria-labelledby="fh-continue"><div class="fh-heading"><h2 id="fh-continue">Continuer</h2><button class="fh-action" data-all-watching type="button" hidden>Tout voir</button></div><div data-resume></div></section>
   <section id="film-tonight" aria-labelledby="fh-tonight"><div class="fh-heading"><h2 id="fh-tonight">Ce soir</h2><button class="fh-action" id="film-tonight-shuffle" type="button">Autre idée</button></div><div id="film-tonight-card"></div></section>
@@ -1061,9 +1095,10 @@ html[data-orbit-mini="1"] #launcher-screen .op-hero.op-with-recent{grid-template
 </div><div class="film-grid" hidden id="film-grid" aria-live="polite"></div><p class="tmdb-credit">This product uses the TMDB API but is not endorsed or certified by TMDB. <a href="https://www.themoviedb.org" target="_blank" rel="noreferrer">The Movie Database</a></p></div></main>
 <dialog id="film-editor" aria-labelledby="film-editor-title"><form class="film-form" id="film-form"><div class="film-form-head"><h2 id="film-editor-title">Ajouter à la collection</h2><button class="btn" id="film-editor-close" type="button" aria-label="Fermer">Fermer</button></div><section id="film-series-guide" aria-label="Épisodes de la série" hidden></section><input id="film-id" type="hidden"><details class="film-manual-section" open><summary>Paramètres de la fiche · modifiables manuellement</summary><label for="film-title">Titre<input class="field" id="film-title" type="text" maxlength="200" required autocomplete="off"></label><div class="film-form-row"><label for="film-type">Type<select class="field" id="film-type"><option value="film">Film</option><option value="series">Série</option></select></label><label for="film-year">Année<input class="field" id="film-year" type="number" min="1870" max="2200" placeholder="Année de sortie"></label></div><label for="film-release-date">Date de sortie<input class="field" id="film-release-date" type="date"></label><label for="film-poster">Adresse de l’affiche<input class="field" id="film-poster" type="url" placeholder="https://…"></label></details><div class="film-tmdb-tools"><button class="btn" id="film-tmdb-search" type="button">Rechercher la fiche officielle</button><div class="film-tmdb-results" id="film-tmdb-results" aria-live="polite"></div><section class="film-tmdb-detail" id="film-tmdb-detail" hidden><b id="film-tmdb-original"></b><div id="film-tmdb-facts"></div><p id="film-tmdb-overview"></p></section></div><div class="film-form-row"><label for="film-status">État<select class="field" id="film-status"><option value="watchlist">À voir</option><option value="watching">En cours</option><option value="watched">Vu</option></select></label><label for="film-rating">Ta note<select class="field" id="film-rating"><option value="0">Pas de note</option><option value="0.5">0,5 / 5</option><option value="1">1 / 5</option><option value="1.5">1,5 / 5</option><option value="2">2 / 5</option><option value="2.5">2,5 / 5</option><option value="3">3 / 5</option><option value="3.5">3,5 / 5</option><option value="4">4 / 5</option><option value="4.5">4,5 / 5</option><option value="5">5 / 5</option></select></label></div><label for="film-watched-at">Date de visionnage<input class="field" id="film-watched-at" type="date"></label><div class="film-form-row film-progress" id="film-progress" hidden><label for="film-season">Saison suivie<input class="field" id="film-season" type="number" min="1" max="1000" placeholder="Ex. 4"></label><label for="film-episode">Dernier épisode (facultatif)<input class="field" id="film-episode" type="number" min="1" max="10000" placeholder="Ex. 9"></label></div><div class="film-form-actions"><button class="btn" id="film-delete" type="button" hidden>Supprimer</button><div class="right"><button class="btn" id="film-cancel" type="button">Annuler</button><button class="btn" id="film-save" type="submit">Enregistrer</button></div></div></form></dialog>
 <main id="launcher-screen" aria-label="Orbit Play" aria-hidden="true">
-  <header class="op-topbar"><div class="op-brand"><img data-app-logo src="/icon.svg" alt=""><span>Orbit Play</span></div><nav class="op-nav" aria-label="Navigation Orbit Play"><button type="button" data-op-tab="home" aria-current="page">Accueil</button><button type="button" data-op-tab="library">Jeux</button></nav><button class="op-return" id="op-return" type="button">← Retour</button></header>
-  <section class="op-main" id="op-home-view"><div class="op-hub-head"><h1 class="op-page-title" id="op-home-title">Reprendre</h1><nav class="op-hub-links" aria-label="Raccourcis du lanceur"><button type="button" id="op-find-game">Rechercher</button><button type="button" data-op-shortcut="installed">Jeux</button><button type="button" id="op-tv-toggle">Mode TV</button><button type="button" id="op-stats-link">Statistiques</button></nav></div><div id="op-hero"></div><div id="op-week"></div><div id="op-shelves"></div></section>
-  <section class="op-main op-hidden" id="op-library-view"><div class="op-library-head"><h1 class="op-page-title">Jeux</h1><button type="button" id="op-portrait-import" class="op-button">Jaquettes verticales</button><button type="button" id="op-steam-import" class="op-button">Importer Steam</button></div><div class="op-library-layout"><div class="op-results"><label class="op-sort-label">Trier par <select id="op-sort" aria-label="Trier les jeux Orbit Play"><option value="name">Nom</option><option value="recent">Dernière partie</option><option value="time">Temps joué</option></select></label><div class="op-grid" id="op-grid"></div><p class="op-status" id="op-status" role="status" aria-live="polite"></p></div><aside class="op-filter-panel" aria-label="Filtres Orbit Play"><div class="op-filter-heading"><h2>Filtres</h2><button type="button" id="op-reset">Réinitialiser</button></div><input class="op-search" id="op-search" type="search" placeholder="Rechercher un titre" aria-label="Rechercher dans Orbit Play"><h3>Statut</h3><div class="op-filters" id="op-filters" aria-label="Filtrer les jeux"></div><div id="op-advanced"></div></aside></div></section>
+  <header class="op-topbar"><div class="op-brand"><img data-app-logo src="/icon.svg" alt=""><span>Orbit Play</span></div><nav class="op-nav" aria-label="Navigation Orbit Play"><button type="button" data-op-tab="home" aria-current="page"><svg class="op-rail-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5Z"/></svg><span class="op-rail-label">Accueil</span></button><button type="button" data-op-tab="library"><svg class="op-rail-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span class="op-rail-label">Jeux</span></button><button type="button" id="op-big-open" aria-haspopup="dialog"><svg class="op-rail-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg><span class="op-rail-label">Big Screen</span></button></nav><button class="op-return" id="op-return" type="button"><svg class="op-rail-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12H4m7-7-7 7 7 7"/></svg><span class="op-rail-label">← Retour</span></button></header>
+  <div id="op-launch-result" role="status" hidden></div>
+  <section class="op-main" id="op-home-view"><div class="op-hub-head"><h1 class="op-page-title" id="op-home-title">Reprendre</h1><details class="op-home-menu"><summary>Raccourcis</summary><nav class="op-hub-links" aria-label="Raccourcis du lanceur"><button type="button" id="op-quick-launch" title="Ctrl + K">Lancement rapide</button><button type="button" id="op-navigation">Options du lanceur</button><button type="button" id="op-find-game">Rechercher</button><button type="button" data-op-shortcut="installed">Jeux</button><button type="button" id="op-tv-toggle">Mode TV</button><button type="button" id="op-stats-link">Statistiques</button></nav></details></div><div id="op-hero"></div><div id="op-week"></div><div id="op-shelves"></div></section>
+  <section class="op-main op-hidden" id="op-library-view"><div class="op-library-head"><h1 class="op-page-title">Bibliothèque</h1><div class="op-library-management"><button type="button" id="op-installations" class="op-button">Installations</button><button type="button" id="op-portrait-import" class="op-button">Jaquettes verticales</button><button type="button" id="op-steam-import" class="op-button">Importer Steam</button></div></div><div class="op-browser-bar"><div class="op-collection-switch" role="group" aria-label="Collection"><button type="button" data-collection="installed">Installés</button><button type="button" data-collection="all">Tous mes jeux</button><button type="button" data-collection="missing">Non installés</button></div><input class="op-search" id="op-search" type="search" placeholder="Rechercher un titre" aria-label="Rechercher dans Orbit Play"></div><div class="op-library-layout"><div class="op-results"><div class="op-library-tools"><button class="op-button" type="button" id="op-compare" aria-pressed="false">Comparer deux jeux</button><span id="op-compare-state" role="status"></span><button class="op-button" type="button" aria-controls="op-library-filters" aria-expanded="false" id="op-filter-toggle">Filtres</button><label hidden>Collection <select id="op-scope"><option value="installed">Installés</option><option value="all">Tous mes jeux</option><option value="missing">Non installés</option></select></label><label class="op-sort-label" id="op-store-field">Lanceur <select id="op-store"><option value="">Tous</option></select></label><label class="op-sort-label">Trier par <select id="op-sort" aria-label="Trier les jeux Orbit Play"><option value="name">Nom</option><option value="recent">Dernière partie</option><option value="time">Temps joué</option></select></label><button class="op-button" id="op-compact" type="button" aria-controls="op-grid" aria-pressed="false">Liste compacte</button></div><div class="op-grid" id="op-grid"></div><button type="button" class="op-button" hidden id="op-more-games">Afficher plus de jeux</button><p class="op-status" id="op-status" role="status" aria-live="polite"></p></div><aside id="op-library-filters" hidden class="op-filter-panel" aria-label="Filtres Orbit Play"><div class="op-filter-heading"><h2>Filtres</h2><button type="button" id="op-reset">Réinitialiser</button></div><h3>Statut</h3><div class="op-filters" id="op-filters" aria-label="Filtrer les jeux"></div><div id="op-advanced"></div><section id="op-views" class="op-advanced" aria-label="Vues enregistrées"></section></aside></div></section>
 </main>
 <div id="op-notice" role="status" aria-live="polite"></div>
 <dialog id="op-game-layer" aria-labelledby="p-name"></dialog>
@@ -1093,11 +1128,6 @@ html[data-orbit-mini="1"] #launcher-screen .op-hero.op-with-recent{grid-template
         <option value="0">À définir</option>
         <option value="1">Pas 100 %</option>
         <option value="2">100 % / Platine</option>
-      </select>
-      <select id="type" class="field" aria-label="Filtrer par type">
-        <option value="games">Jeux</option>
-        <option value="apps">Applications</option>
-        <option value="all">Tout</option>
       </select>
       <div class="overflow-menu views-menu"><button class="btn" id="views-toggle" type="button" aria-expanded="false" aria-controls="views-items" aria-label="Vues sauvegardées">Vues</button><div class="overflow-items" id="views-items" hidden></div></div>
       <button id="select-mode" class="btn" type="button" aria-pressed="false">Sélectionner</button>
@@ -1164,8 +1194,23 @@ html[data-orbit-mini="1"] #launcher-screen .op-hero.op-with-recent{grid-template
   <div class="p-top"><div><h2 id="p-name"></h2><div id="p-tags" class="p-tags"></div></div><div class="p-actions"><button class="x" id="p-copy-title" type="button" aria-label="Copier le titre" title="Copier le titre">⧉</button><button class="x" id="p-edit-toggle" type="button" aria-label="Modifier" title="Modifier">⚙</button><button class="x" id="p-close" type="button" aria-label="Fermer">×</button></div></div>
   <p id="p-readonly" class="p-readonly" role="status" hidden>Mode lecture seule : le pont Orbit ne répond pas. Les modifications sont désactivées jusqu’à la reconnexion.</p>
   <div class="p-hero"><img id="p-bg" alt="" hidden><div class="p-hero-shade"></div><div class="p-hero-copy"><span id="p-status"></span><span id="p-completion"></span></div></div>
-  <div class="p-launchbar" id="p-sess" role="group" aria-label="Lancer le jeu"></div>
+  <div hidden class="p-launchbar" id="p-sess" role="group" aria-label="Lancer le jeu"></div>
   <section id="p-read">
+    <div id="library-summary" hidden>
+      <div id="library-pages" role="group" aria-label="Sections de la fiche">
+        <button type="button" data-page="about" aria-pressed="true">Aperçu</button>
+        <button type="button" data-page="activity" aria-pressed="false">Activité</button>
+        <button type="button" data-page="trophies" aria-pressed="false">Trophées</button>
+        <button type="button" data-page="notes" aria-pressed="false">Ma fiche</button>
+      </div>
+      <button id="library-favorite" type="button"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 2.85 5.85 6.46.94-4.67 4.55 1.1 6.43L12 17.73l-5.74 3.04 1.1-6.43-4.67-4.55 6.46-.94Z"/></svg><span></span></button>
+    </div>
+    <p id="library-empty" hidden>Aucune description disponible pour ce titre.</p>
+    <div id="library-score" hidden>
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0ZM7 5H3v2q0 5 5 5m9-7h4v2q0 5-5 5m-4 2v4m-4 3h8m-6 0 2-3 2 3"/></svg>
+      <strong>Trophées</strong><span id="library-score-count"></span>
+      <span class="library-track"><progress id="library-score-bar" aria-label="Progression des trophées"></progress></span>
+    </div>
     <div id="p-rating" class="p-rating" hidden></div>
     <div id="p-details" class="p-details" hidden>
       <h3 class="p-details-title">Ma fiche</h3>
@@ -1174,18 +1219,21 @@ html[data-orbit-mini="1"] #launcher-screen .op-hero.op-with-recent{grid-template
     </div>
     <div class="more-area">
       <p id="p-overview" hidden></p>
+      <dl id="p-discovery" class="p-detail-list" hidden></dl>
       <div id="p-more" class="p-more" hidden></div>
       <button class="btn more-btn" id="p-more-btn" type="button" aria-controls="p-more" aria-expanded="false">En savoir plus</button>
     </div>
     <h3 class="game-activity-title">Mon activité</h3>
     <div class="read-stat"><div><div class="lbl">Temps de jeu</div><div class="time" id="p-time"></div></div><div id="p-live"></div></div>
     <div class="p-stats" id="p-stats"></div>
+    <button class="btn" id="library-edit-notes" type="button" hidden>Modifier ma fiche</button>
     <button class="btn" id="p-personal" type="button">Ma fiche Orbit Play</button><p id="p-personal-summary" class="note" hidden></p>
     <div class="history-wrap"><div class="history-head"><div class="lbl">Historique des sessions</div><button class="btn" id="p-history-all" type="button">Voir toutes les sessions</button></div><div id="p-history" class="history"></div></div>
+    <section id="p-orbit-trophies" class="p-trophies" hidden aria-label="Défis personnels"></section>
     <section id="p-trophies" class="p-trophies" hidden aria-labelledby="p-trophies-title">
       <div class="p-trophy-head">
         <div>
-          <div class="lbl" id="p-trophies-title">Trophées Steam</div>
+          <div class="lbl" id="p-trophies-title">Trophées</div>
           <div class="p-trophy-summary" id="p-trophy-summary" aria-live="polite">Synchronisation des trophées.</div>
         </div>
         <button class="x p-trophy-refresh" id="p-trophy-refresh" type="button" title="Synchroniser les trophées Steam" aria-label="Synchroniser les trophées Steam">&#8635;</button>
@@ -1268,7 +1316,7 @@ html[data-orbit-mini="1"] #launcher-screen .op-hero.op-with-recent{grid-template
     <select id="bulk-status" class="field" aria-label="Changer le statut"><option value="">Statut…</option><option value="0">En cours</option><option value="1">En pause</option><option value="2">À faire</option><option value="3">Terminé</option><option value="4">Abandonné</option><option value="5">Neutre</option></select>
     <select id="bulk-completion" class="field" aria-label="Changer la complétion"><option value="">Complétion…</option><option value="0">À définir</option><option value="1">Pas 100 %</option><option value="2">100 % / Platine</option></select>
     <select id="bulk-kind" class="field" aria-label="Changer le type"><option value="">Type…</option><option value="game">Jeu</option><option value="app">Application</option></select>
-    <button class="btn" id="bulk-tags" type="button">Tags…</button>
+    <button class="btn" id="bulk-tags" type="button">Collections…</button>
     <button class="btn" id="bulk-platforms" type="button">Plateformes…</button>
     <button class="btn" id="bulk-favorite" type="button" aria-pressed="false">☆ Favoris</button>
     <button class="btn danger" id="bulk-delete" type="button">Supprimer</button>
@@ -1287,6 +1335,7 @@ html[data-orbit-mini="1"] #launcher-screen .op-hero.op-with-recent{grid-template
     <p id="bulk-edit-text"></p>
     <label for="bulk-edit-values" id="bulk-edit-label">Tags</label>
     <input id="bulk-edit-values" class="field" maxlength="500" autocomplete="off" placeholder="Coop, À jouer ensuite…">
+    <datalist id="bulk-collections"></datalist>
     <label for="bulk-edit-mode">Mode</label>
     <select id="bulk-edit-mode" class="field"><option value="add">Ajouter aux valeurs existantes</option><option value="remove">Retirer ces valeurs</option><option value="replace">Remplacer toutes les valeurs</option></select>
     <div class="form-error" id="bulk-edit-error" role="alert"></div>
@@ -1307,6 +1356,8 @@ html[data-orbit-mini="1"] #launcher-screen .op-hero.op-with-recent{grid-template
 <div id="toast" role="status"></div>
 </div><!-- /library-screen -->
 
+<script src="./application-kinds.cjs"></script>
+<script src="/desktop-trophies.js"></script>
 <script>
 const RAW = `Alien Returns|T|2
 ARK: Survival Ascended|T|2
@@ -1468,6 +1519,7 @@ S.schemaVersion = Number(S.schemaVersion) || 1;
 S.favorites = [...new Set(S.favorites.map(x => String(x || "").trim()).filter(Boolean))];
 const isServerId = value => typeof value === "string" && /^[A-Za-z0-9][A-Za-z0-9._:-]{7,99}$/.test(value);
 const favoriteKey = game => isServerId(game?.id) ? game.id : ckey(game?.n || game);
+const pendingLegacyFavorites = new Map();
 function isFavorite(game) {
   return Boolean(game) && (S.favorites.includes(favoriteKey(game)) || S.favorites.includes(ckey(game.n)));
 }
@@ -1480,7 +1532,10 @@ function toggleFavoriteGame(game) {
     fetch(`/api/v1/games/${encodeURIComponent(game.id)}/favorite`, { method: wasFavorite ? "DELETE" : "PUT" })
       .then(response => { if (!response.ok) throw new Error(); })
       .catch(() => toast("Favori non enregistré sur le PC"));
-  } else save();
+  } else {
+    if(SRV)pendingLegacyFavorites.set(key,!wasFavorite);
+    save();
+  }
   return !wasFavorite;
 }
 if (!Array.isArray(S.profiles) || !S.profiles.length) S.profiles = [{ id: "main", name: "Profil principal" }];
@@ -1494,42 +1549,19 @@ function save() {
 function storeLocal() {
   try { localStorage.setItem(KEY, JSON.stringify({ games: S.games.map(({ id, n, name, kind, s, c, m, t, firstPlayed, manualDelta, rating, review, tags, platforms, ownership, format, store, purchaseDate, startDate, endDate, importedMinutes, personalNote, detailsVersion }) => ({ id, n, name: name || n, kind, s, c, m, manualDelta, t: t || 0, firstPlayed: firstPlayed || 0, rating, review, tags, platforms, ownership, format, store, purchaseDate, startDate, endDate, importedMinutes, personalNote, detailsVersion })), schemaVersion: S.schemaVersion, session: S.session, sessions: S.sessions, favorites: S.favorites, profiles: S.profiles, activeProfileId: S.activeProfileId, recap:S.recap })); } catch (e) {}
 }
-function setGameStatus(game, status) {
-  if (!game || !Number.isInteger(status) || status < 0 || status >= ST.length || Number(game.s) === status) return false;
-  game.s = status;
-  storeLocal();
-  if (SRV) { clearTimeout(putT); putNow(); }
-  return true;
-}
-function markGameLaunched(game) {
-  if (!setGameStatus(game, NEUTRAL_STATUS)) return false;
-  if (openId === game.id) setTimeout(() => { if (openId === game.id) renderPanel(); }, 0);
-  return true;
-}
-function gameForSteamApp(appId) {
-  if (!appId) return null;
-  return S.games.find(game => {
-    const meta = metaCache.get(ckey(game.n)), details = detailsForName(game.n);
-    return String(meta?.appId || meta?.localSteamId || details?.installedId || "") === String(appId);
-  }) || null;
-}
-document.addEventListener("click", event => {
-  const link = event.target instanceof Element ? event.target.closest('a[href^="steam://run/"]') : null;
-  if (!link) return;
-  const appId = String(link.getAttribute("href") || "").match(/^steam:\/\/run\/(\d{1,10})/)?.[1];
-  const game = appId ? gameForSteamApp(appId) : null;
-  if (game) markGameLaunched(game);
-});
 const $ = id => document.getElementById(id);
 const covers = new Map();
 const steamPortraits = new Map();
 let playDetails = {};
-const knownApps = new Set(["Steam","myCANAL","SONY PICTURES CORE","Google","Wallpaper Engine","Lossless Scaling","OVR Toolkit","Crosshair X","SteamVR","PlayStation®VR2 App","Virtual Desktop Classic","Discord","YouTube","Disney+","Netflix","Twitch","Prime Video","Spotify","Share Factory Studio","PLAY'A VR Video Player","HereSphere VR Video Player","SKYBOX VR Video Player","DeoVR Classic - VR Video Player"].map(ckey));
 function detailsForName(name) {
   const key=ckey(name), d=Object.hasOwn(playDetails,key)?playDetails[key]:{};
-  return { ...d, kind:d.kind || (knownApps.has(key)?'app':'game') };
+  const kind=d.kind ?? S.games.find(game=>ckey(game.n)===key)?.kind;
+  return { ...d, kind:orbitApplications.isApp(name,kind)?'app':'game' };
 }
 const isGameName = name => detailsForName(name).kind==='game';
+const libraryGames = () => S.games.filter(isLibraryGame);
+function isLibraryGame(game){return game.kind!=='app' && isGameName(game.n);}
+function gameSessionsOnly(){return (S.sessions||[]).filter(session=>isGameName(session.game));}
 function steamPortraitSrc(name){const c=steamPortraits.get(ckey(name));return c?"/covers/"+encodeURIComponent(c.f)+"?v="+c.v:"";}
 function ckey(n) { return String(n || "").toLowerCase().normalize("NFD").replace(/\p{M}/gu, "").replace(/[®™©]/g, "").replace(/[^a-z0-9]+/g, " ").replace(/\s+/g, " ").trim(); }
 function coverSrc(name) {
@@ -1633,7 +1665,8 @@ async function removeCover(g) {
   const old = covers.get(k); if (old && old.url && old.url.startsWith("blob:")) URL.revokeObjectURL(old.url);
   covers.delete(k); return true;
 }
-const fq = { q: "", s: null, c: "", o: "nom", fav: false, type: "games" };
+let mainLibrary;
+const fq = { q: "", s: null, c: "", o: "nom", fav: false, type: "games", collection: "" };
 let openId = null, tileRenderIndex = 0;
 function setAmbientCover(tile) {
   const img=tile?.querySelector(".cv"),layer=$("ambient-cover");
@@ -1659,9 +1692,15 @@ const SORTS = {
   temps: (a, b) => b.m - a.m || byName(a, b),
   recent: (a, b) => (b.t || 0) - (a.t || 0) || byName(a, b)
 };
+function manualCollections(game) {
+  return Array.isArray(game.tags) ? game.tags : detailsForName(game.n).collections || [];
+}
+function collectionNames() {
+  return [...new Set((S?.games || []).filter(isLibraryGame).flatMap(manualCollections))].sort((a,b)=>a.localeCompare(b,"fr"));
+}
 function visible() {
   const q = norm(fq.q.trim());
-  return S.games.filter(g => typeMatchesFilter(g) && (fq.s === null || statusIndex(g) === fq.s) && (fq.c === "" || g.c === +fq.c) && (!fq.fav || isFavorite(g)) && (!q || norm(g.n).includes(q)))
+  return S.games.filter(g => isLibraryGame(g) && (!fq.collection || manualCollections(g).includes(fq.collection)) && (fq.s === null || statusIndex(g) === fq.s) && (fq.c === "" || g.c === +fq.c) && (!fq.fav || isFavorite(g)) && (!q || norm(g.n).includes(q)))
     .sort(SORTS[fq.o] || SORTS.nom);
 }
 
@@ -1688,7 +1727,7 @@ function renderChips() {
     };
     mk("Tous", null); ST.forEach((s, i) => mk(s, i));
   }
-  const games=S.games.filter(g=>typeMatchesFilter(g));
+  const games=libraryGames();
   chipEls.forEach((b, i) => {
     const st = i === 0 ? null : i - 1;
     b.setAttribute("aria-pressed", fq.s === st);
@@ -1723,7 +1762,7 @@ function makeTile(g, live, resume = false) {
   const h = document.createElement("span"); h.className = "hr" + (g.m ? " on" : ""); h.textContent = g.m ? fmt(g.m) : "0 h";
   w.append(n, h); t.append(d, w);
   const rating=Number(detailsForName(g.n).rating)||0,trophy=trophySummaryLabel(g.n);
-  if(trophy){const badge=document.createElement("span");badge.className="tile-trophy";badge.textContent="\u{1F3C6} "+trophy;badge.title=trophy+" troph\u00e9es Steam";t.append(badge);}
+  if(trophy){const badge=document.createElement("span");badge.className="tile-trophy";badge.textContent="\u{1F3C6} "+trophy;badge.title=trophy+" troph\u00e9es";t.append(badge);}
   if(rating){const badge=document.createElement("span");badge.className="tile-rating";badge.textContent=ratingStars(rating);badge.title="Ma note : "+rating+" / 5";t.append(badge);}
   const healthBadges=document.createElement("span");healthBadges.className="tile-health";
   if(!hasCover){const badge=document.createElement("span");badge.className="warn";badge.textContent="Sans jaquette";healthBadges.append(badge);}
@@ -1769,27 +1808,21 @@ let lastBatchUndo = null;
 let batchUndoTimer = 0;
 let bulkEditField = "tags";
 
-function gameKindOf(game) {
-  return game?.kind === "app" || !isGameName(game?.n) ? "app" : "game";
-}
-function typeMatchesFilter(game) {
-  const kind = gameKindOf(game);
-  return fq.type === "all" || (fq.type === "apps" ? kind === "app" : kind === "game");
-}
 function normalizeLibraryFilter(raw) {
   const source = raw && typeof raw === "object" ? raw : {};
   const status = source.s === null || source.s === undefined || source.s === "" ? null : Number(source.s);
   return {
     q: String(source.q || "").slice(0, 200),
+    collection: String(source.collection || "").trim().slice(0, 60),
     s: Number.isInteger(status) && status >= 0 && status <= 5 ? status : null,
     c: ["", "0", "1", "2"].includes(String(source.c ?? "")) ? String(source.c ?? "") : "",
     o: SORTS[source.o] ? source.o : "nom",
     fav: source.fav === true,
-    type: ["games", "apps", "all"].includes(source.type) ? source.type : "games"
+    type: "games"
   };
 }
 function snapshotLibraryFilter() {
-  return { q: fq.q, s: fq.s, c: fq.c, o: fq.o, fav: !!fq.fav, type: fq.type };
+  return { q: fq.q, s: fq.s, c: fq.c, o: fq.o, fav: !!fq.fav, type: fq.type, collection: fq.collection };
 }
 function persistLibraryPreferences() {
   try {
@@ -1805,7 +1838,6 @@ function syncFilterControls() {
   $("q").value = fq.q;
   $("sort").value = SORTS[fq.o] ? fq.o : "nom";
   $("fc").value = fq.c;
-  $("type").value = fq.type;
   const favorite = $("favorite-filter");
   favorite.setAttribute("aria-pressed", String(!!fq.fav));
   favorite.textContent = fq.fav ? "★ Favoris" : "☆ Favoris";
@@ -1816,20 +1848,17 @@ function announceLibrary(message) {
   live.textContent = "";
   setTimeout(() => { live.textContent = message; }, 30);
 }
-function filterTypeLabel(type) {
-  return type === "apps" ? "Applications" : type === "all" ? "Tout" : "Jeux";
-}
 function renderFilterSummary() {
   const box = $("active-filters");
   if (!box) return;
   box.replaceChildren();
   const entries = [];
   const query = fq.q.trim();
+  if (fq.collection) entries.push({label: fq.collection, clear: () => { fq.collection = ""; }});
   if (query) entries.push({ label: `Recherche : ${query.length > 32 ? query.slice(0, 32) + "…" : query}`, clear: () => { fq.q = ""; $("q").value = ""; } });
   if (fq.s !== null) entries.push({ label: `Statut : ${ST[fq.s]}`, clear: () => { fq.s = null; } });
   if (fq.c !== "") entries.push({ label: `Complétion : ${CO[Number(fq.c)] || fq.c}`, clear: () => { fq.c = ""; } });
   if (fq.fav) entries.push({ label: "Favoris", clear: () => { fq.fav = false; } });
-  if (fq.type !== "games") entries.push({ label: `Type : ${filterTypeLabel(fq.type)}`, clear: () => { fq.type = "games"; } });
   entries.forEach(entry => {
     const chip = document.createElement("button");
     chip.type = "button"; chip.className = "filter-chip"; chip.textContent = entry.label + " ×";
@@ -1843,21 +1872,21 @@ function renderFilterSummary() {
     clear.addEventListener("click", clearAllFilters);
     box.append(clear);
   }
-  const scope = S.games.filter(typeMatchesFilter);
+  const scope = libraryGames();
   const results = visible();
   $("results-count").textContent = `${results.length} résultat${results.length > 1 ? "s" : ""} sur ${scope.length}`;
 }
 function clearAllFilters() {
-  fq.q = ""; fq.s = null; fq.c = ""; fq.fav = false; fq.type = "games";
+  fq.q = ""; fq.s = null; fq.c = ""; fq.fav = false; fq.type = "games"; fq.collection = "";
   syncFilterControls(); clearSelection(); render(); persistLibraryPreferences();
 }
 function currentFilterDescription(filter) {
   const parts = [];
+  if (filter.collection) parts.push(filter.collection);
   if (filter.q) parts.push(`« ${filter.q.length > 28 ? filter.q.slice(0, 28) + "…" : filter.q} »`);
   if (filter.s !== null) parts.push(ST[filter.s]);
   if (filter.c !== "") parts.push(CO[Number(filter.c)] || filter.c);
   if (filter.fav) parts.push("Favoris");
-  if (filter.type !== "games") parts.push(filterTypeLabel(filter.type));
   const sorts = { nom: "Tri nom", statut: "Tri statut", temps: "Tri temps", recent: "Tri récent" };
   parts.push(sorts[filter.o] || "Tri nom");
   return parts.join(" · ");
@@ -1866,6 +1895,17 @@ function renderViewsMenu() {
   const box = $("views-items");
   if (!box) return;
   box.replaceChildren();
+  const collections = collectionNames();
+  if (collections.length) {
+    const label = document.createElement("label");
+    label.className = "view-empty"; label.textContent = "Collections"; label.htmlFor = "manual-collection";
+    const select = document.createElement("select"); select.className = "field"; select.id = label.htmlFor;
+    select.add(new Option("Toutes les collections",""));
+    collections.forEach(name => select.add(new Option(name,name)));
+    select.value = fq.collection;
+    select.onchange = () => { applyLibraryView({filter:{collection:select.value,o:fq.o}}); closeViewsMenu(); $("views-toggle").focus(); };
+    box.append(label,select);
+  }
   if (!libraryViews.length) {
     const empty = document.createElement("div");
     empty.className = "view-empty"; empty.textContent = "Aucune vue sauvegardée.";
@@ -2059,8 +2099,12 @@ async function deleteSelectedGames() {
 function openBulkEdit(field) {
   bulkEditField = field === "platforms" ? "platforms" : "tags";
   const isTags = bulkEditField === "tags";
-  $("bulk-edit-title").textContent = isTags ? "Modifier les tags" : "Modifier les plateformes";
-  $("bulk-edit-label").textContent = isTags ? "Tags" : "Plateformes";
+  $("bulk-edit-title").textContent = isTags ? "Modifier les collections" : "Modifier les plateformes";
+  $("bulk-edit-label").textContent = isTags ? "Collections" : "Plateformes";
+  if(isTags){
+    $("bulk-collections").replaceChildren(...collectionNames().map(name=>new Option(name,name)));
+    $("bulk-edit-values").setAttribute("list","bulk-collections");
+  }else $("bulk-edit-values").removeAttribute("list");
   $("bulk-edit-values").placeholder = isTags ? "Coop, À jouer ensuite…" : "PC, PS5…";
   $("bulk-edit-text").textContent = `${selectedGames.size} jeu${selectedGames.size > 1 ? "x" : ""} sélectionné${selectedGames.size > 1 ? "s" : ""}. Sépare les valeurs par des virgules.`;
   $("bulk-edit-error").textContent = "";
@@ -2080,7 +2124,7 @@ function initLibraryPreferences() {
     libraryViews = localViews.map(view => ({ ...view, filter: { ...(view?.filter || {}) } })).filter(view => view && typeof view.name === "string" && view.name.trim() && view.id);
   }
   const serverFilter = libraryPrefsSource.libraryFilters;
-  const serverHasFilter = serverFilter && typeof serverFilter === "object" && (String(serverFilter.q || "").trim() || serverFilter.s !== null && serverFilter.s !== undefined || serverFilter.c || serverFilter.fav || serverFilter.type && serverFilter.type !== "games" || serverFilter.o && serverFilter.o !== "nom");
+  const serverHasFilter = serverFilter && typeof serverFilter === "object" && (serverFilter.collection || String(serverFilter.q || "").trim() || serverFilter.s !== null && serverFilter.s !== undefined || serverFilter.c || serverFilter.fav || serverFilter.type && serverFilter.type !== "games" || serverFilter.o && serverFilter.o !== "nom");
   Object.assign(fq, normalizeLibraryFilter(serverHasFilter ? serverFilter : localFilter || serverFilter));
   syncFilterControls();
   renderViewsMenu();
@@ -2173,6 +2217,10 @@ $("batch-undo-button").addEventListener("click", async () => {
 document.addEventListener("keydown", event => {
   const screen = document.getElementById("library-screen");
   if (!screen || !screen.classList.contains("on")) return;
+  if(mainLibrary?.isActive()){
+    if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="a"&&mainLibrary.selectAll())event.preventDefault();
+    return;
+  }
   const target = event.target;
   const typing = target && (target.matches?.("textarea,select,[contenteditable=true]") || (target.matches?.("input") && !["checkbox", "radio", "button", "submit", "range"].includes(target.type)) || target.isContentEditable);
   const dialogOpen = Boolean(document.querySelector("dialog[open]"));
@@ -2195,10 +2243,11 @@ function renderGrid() {
   // Les mises à jour Discord peuvent recréer les tuiles pendant le retour animé.
   // On les garde en attente quelques centaines de ms pour ne pas déplacer la cible.
   if (closingId !== null) { deferredGridRender = true; return; }
+  if (mainLibrary?.isActive() && !selectionMode) return;
   const grid = $("grid"), rs = $("resume"); grid.textContent = ""; rs.textContent = ""; tileRenderIndex=0;
   const list = visible(), live = sessGame();
-  const filtered = fq.q.trim() || fq.s !== null || fq.c !== "" || fq.fav || fq.type !== "games";
-  const recentGames = (S.recap.recent || []).map(item => S.games.find(g => ckey(g.n) === ckey(item.name))).filter(g=>g && typeMatchesFilter(g));
+  const filtered = fq.q.trim() || fq.s !== null || fq.c !== "" || fq.fav;
+  const recentGames = (S.recap.recent || []).map(item => S.games.find(g => ckey(g.n) === ckey(item.name))).filter(g=>g && isLibraryGame(g));
   const res = filtered ? [] : [...new Map(recentGames.map(g => [g.id, g])).values()];
   const ids = new Set(res.map(g => g.id));
   $("resumeBox").hidden = !res.length; $("hAll").hidden = !res.length;
@@ -2231,7 +2280,7 @@ function sessionRangeMinutes(xs,start,end){let ms=0;for(const x of xs){const a=N
 function liveTotals(){const now=Date.now(),bounds=periodBounds(now),sessions=(S.sessions||[]).filter(x=>isGameName(x.game)),active=liveSession(),live=active&&isGameName(active.game)?active:null;if(live)sessions.push(live);return {now,bounds,sessions,live,today:sessionRangeMinutes(sessions,bounds.day,now),week:sessionRangeMinutes(sessions,bounds.week,now),month:sessionRangeMinutes(sessions,bounds.month,now)};}
 function updateLiveStats(){const d=liveTotals(),values=d.sessions.map(x=>x.live?d.now-Number(x.start):Math.max(0,Number(x.durationMs)||Number(x.minutes)*60000||0)),count=values.length,average=count?Math.floor(values.reduce((a,x)=>a+x,0)/count/60000):0,longest=values.reduce((a,x)=>Math.max(a,x),0),value=$("today-total-value");if(value)value.textContent=fmt(d.today);const detail=$("today-summary");if(detail)detail.textContent=d.live?`En jeu : ${d.live.game} · ${clockFmt(d.now-d.live.start)} · Total du jour ${fmt(d.today)}`:"Aucune session en cours";const set=(id,v)=>{const x=$(id);if(x)x.textContent=v;};set("global-session-count",String(count));set("global-session-average",fmt(average));set("global-session-longest",fmt(Math.floor(longest/60000)));set("recap-today",fmt(d.today));set("recap-week",fmt(d.week));set("recap-month",fmt(d.month));set("recap-session",d.live?`${d.live.game} · ${clockFmt(d.now-d.live.start)}`:"Aucune");const game=S.games.find(g=>g.id===openId);if(game){const rows=(S.sessions||[]).filter(x=>ckey(x.game)===ckey(game.n));const active=liveSession(),current=active&&ckey(active.game)===ckey(game.n)?active:null;set("p-session-count",String(rows.length+(current?1:0)));if(current)set("p-last-play",new Date(current.start).toLocaleDateString("fr-FR"));const vals=[...rows.map(x=>Math.max(0,Number(x.durationMs)||Number(x.minutes)*60000||0)),...(current?[d.now-current.start]:[])],avg=vals.length?Math.floor(vals.reduce((a,x)=>a+x,0)/vals.length/60000):0,long=vals.reduce((a,x)=>Math.max(a,x),0);set("p-session-average",fmt(avg));set("p-session-longest",fmt(Math.floor(long/60000)));}}
 function renderSub() {
-  const games=S.games.filter(g=>isGameName(g.n));
+  const games=libraryGames();
   const tot=games.reduce((a,g)=>a+(g.m||0),0),top=games.reduce((a,g)=>g.m>(a?a.m:0)?g:a,null),done=games.filter(g=>g.s===3).length,{sessions:all,live,now,bounds}=liveTotals();
   const duration=x=>Math.max(0,x.live?now-Number(x.start):Number(x.durationMs)||Number(x.minutes)*60000||0),totalSessions=all.length,average=totalSessions?Math.floor(all.reduce((a,x)=>a+duration(x),0)/totalSessions/60000):0,longest=all.reduce((a,x)=>Math.max(a,duration(x)),0);
   const counts=new Map();for(const x of all)if(x.game)counts.set(ckey(x.game),(counts.get(ckey(x.game))||0)+1);const mostLaunched=games.reduce((a,g)=>(counts.get(ckey(g.n))||0)>(a?counts.get(ckey(a.n))||0:0)?g:a,null);
@@ -3026,11 +3075,16 @@ async function loadTrophySummaries(force=false){
     .finally(()=>{trophySummaryLoading=null;});
   return trophySummaryLoading;
 }
+let psnScores=[];
+function playStationScores(name){
+  const key=ckey(name);
+  return psnScores.filter(row=>row.keys.includes(key));
+}
 function trophySummaryFor(name){return trophySummaryCache.get(ckey(name))||null;}
 function trophySummaryLabel(name){
-  const summary=trophySummaryFor(name);
-  if(!summary||!summary.ok||!Number(summary.total))return "";
-  return `${Number(summary.unlocked)||0} / ${Number(summary.total)}`;
+  const tools=window.orbitDesktopTrophies;
+  const summary=tools?.combined(trophySummaryFor(name),playStationScores(name));
+  return summary?tools.counts(summary):"";
 }
 function ratingStars(value){
   const rating=Math.max(0,Math.min(5,Number(value)||0));
@@ -3048,8 +3102,13 @@ function queueGame(game){
   return !exists;
 }
 function trophySteamApp(g){
-  const id=String(detailsForName(g.n)?.steamAppId||metaCache.get(ckey(g.n))?.appId||"").match(/^\d{1,10}$/);
+  const local=launcherLayer.open && window.orbitPlayNav?.steamIdFor?.(g);
+  const id=String(local || detailsForName(g.n)?.steamAppId || metaCache.get(ckey(g.n))?.appId || g.trophySteamId || publicSteamLists.get(g.id)?.appId || "").match(/^\d{1,10}$/);
   return id?id[0]:"";
+}
+const publicSteamLists=new Map();
+function hasSteamTrophyList(game){
+  return [trophyCache.get(trophySteamApp(game)),trophySummaryFor(game.n),publicSteamLists.get(game.id)].some(list=>list?.ok && list.total>0);
 }
 function trophyDate(value){
   if(!value)return "";
@@ -3060,26 +3119,70 @@ function trophyDate(value){
 function trophyMessage(text){
   const box=document.createElement("div");box.className="p-trophy-empty";box.textContent=text;return box;
 }
-function trophyRow(achievement,{locked=false,next=false}={}){
+function trophyRow(achievement,{locked=false,next=false,unknown=false}={}){
   const row=document.createElement("div");row.className="p-trophy-row"+(locked?" locked":"")+(next?" next":"");
   const image=document.createElement("img");image.alt="";image.loading="lazy";image.decoding="async";
-  image.src=(locked?achievement.iconGray:achievement.icon)||achievement.iconGray||achievement.icon||"";
+  const secret=locked && achievement.hidden;
+  const src=secret?window.orbitCups.hiddenImage:(locked?achievement.iconGray:achievement.icon)||achievement.iconGray||achievement.icon;
+  if(src)image.src=src;else image.hidden=true;
   image.onerror=()=>{image.style.visibility="hidden";};
   const copy=document.createElement("div"),title=document.createElement("b"),description=document.createElement("small");
-  title.textContent=locked&&achievement.hidden?"Trophée secret":achievement.title||"Trophée";
+  title.textContent=secret?"Trophée masqué":achievement.title||"Trophée";
   description.textContent=locked?(next?"Prochain trophée à débloquer":achievement.hidden?"Continue à jouer pour le découvrir.":achievement.description||"À débloquer"):(achievement.description||"Trophée débloqué");
+  if(achievement.tier && window.orbitCups)title.prepend(window.orbitCups.icon(achievement.tier));
   copy.append(title,description);
-  const date=document.createElement("span");date.className="p-trophy-date";date.textContent=locked?"À faire":trophyDate(achievement.unlockTime);
+  const date=document.createElement("span");date.className="p-trophy-date";date.textContent=unknown?"":locked?"À faire":trophyDate(achievement.unlockTime);
+  if(unknown&&!secret)description.textContent=achievement.description||"";
   row.append(image,copy,date);return row;
 }
 function renderTrophies(g){
   const section=$("p-trophies"),chip=$("p-trophies-chip");if(!section)return;
   const appId=trophySteamApp(g);
-  if(!appId){section.hidden=true;if(chip)chip.hidden=true;return;}
-  section.hidden=false;
-  if(trophyOpenApp!==appId){trophyOpenApp=appId;trophyExpanded=false;}
+  const tools=window.orbitDesktopTrophies;
+  const local=trophyCache.get(appId), catalogue=publicSteamLists.get(g.id);
+  const info=local?.ok && local.total ? local : catalogue || local;
   const summary=$("p-trophy-summary"),list=$("p-trophy-list"),more=$("p-trophy-more"),fill=$("p-trophy-fill"),progress=$("p-trophy-progress");
-  const info=trophyCache.get(appId);
+  const winner=tools.combined(tools.valid(info)?info:trophySummaryFor(g.n),playStationScores(g.n));
+  $("p-trophy-refresh").hidden=!appId;
+  progress.hidden=!appId;
+  if (appId && trophyOpenApp!==appId){trophyOpenApp=appId;trophyExpanded=false;}
+  if(appId && !local && !trophyPending.has(appId))loadTrophies(appId);
+  if(winner && (winner.source==="PSN" || !tools.valid(info))){
+    section.hidden=false;
+    const count=tools.counts(winner);
+    summary.textContent=count+" · "+winner.percent+" %";
+    if(chip){chip.hidden=false;chip.textContent=count+" trophées";}
+    progress.hidden=false;
+    fill.style.width=winner.percent+"%";
+    progress.setAttribute("aria-valuenow",String(winner.percent));
+    more.hidden=true;
+    list.replaceChildren();
+    if(winner.source==="PSN"){
+      const row=trophyMessage("Dernier import PSN · Détail individuel indisponible");
+      if(tools.rankText(winner))row.append(window.orbitCups.counts(winner.score));
+      list.append(row);
+      if(info?.achievements?.length){
+        const details=document.createElement("details"),label=document.createElement("summary");
+        label.textContent="Consulter les succès enregistrés sur Steam";
+        details.append(label);
+        details.ontoggle=()=>{
+          if(!details.open||details.childElementCount>1)return;
+          for(const item of info.achievements)details.append(trophyRow(item,{locked:!item.unlocked,unknown:!tools.valid(info)}));
+        };
+        list.append(details);
+      }
+    }else if(!info)list.append(trophyMessage("Lecture du détail des trophées…"));
+    else list.append(trophyMessage("Détail des trophées indisponible."));
+    return;
+  }
+  if(!appId){
+    section.hidden=!launcherLayer.open;
+    if(chip)chip.hidden=true;
+    summary.textContent="Aucun catalogue de trophées disponible.";
+    list.replaceChildren();more.hidden=true;
+    return;
+  }
+  section.hidden=false;
   if(!info){
     summary.textContent=trophyPending.has(appId)?"Synchronisation des trophées Steam…":"Trophées Steam disponibles.";
     if(chip){chip.hidden=false;chip.textContent="Trophées Steam…";}
@@ -3096,28 +3199,31 @@ function renderTrophies(g){
     fill.style.width="0%";progress.setAttribute("aria-valuenow","0");more.hidden=true;return;
   }
   const achievements=Array.isArray(info.achievements)?info.achievements:[];
-  const total=Number(info.total)||0,unlocked=Number(info.unlocked)||0,percent=Math.max(0,Math.min(100,Number(info.percent)||0));
+  const total=Number(info.total)||0,unlocked=Number(info.unlocked)||0,percent=winner?.percent??Math.max(0,Math.min(100,Number(info.percent)||0));
   summary.textContent=total?`${unlocked} / ${total} trophées · ${percent} %`:"Aucun trophée dans ce jeu.";
-  if(total&&!info.synced)summary.textContent+=" · cache Steam introuvable";
+  if(total&&!info.synced)summary.textContent=total+" succès Steam · Progression indisponible";
   if(chip){chip.hidden=!total;chip.textContent=total?`${unlocked} / ${total} trophées`:"Trophées Steam";}
+  if(total && !info.synced && chip)chip.textContent=total+" succès Steam";
+  if(total && !info.synced)progress.hidden=true;
   fill.style.width=percent+"%";progress.setAttribute("aria-valuenow",String(percent));
   const fragment=document.createDocumentFragment();
+  if(info.orbitTrophies?.earned.platinum){const award=trophyMessage("Platine Orbit · Tous les succès Steam obtenus");award.prepend(window.orbitCups.icon("platinum"));fragment.append(award);}
   const unlockedList=achievements.filter(item=>item.unlocked);
-  if(!unlockedList.length){
+  if(!info.synced){
+    for(const item of trophyExpanded?achievements:achievements.slice(0,4))fragment.append(trophyRow(item,{locked:true,unknown:true}));
+  }else if(trophyExpanded){
+    for(const item of achievements)fragment.append(trophyRow(item,{locked:!item.unlocked}));
+  }else if(!unlockedList.length){
     const next=achievements.find(item=>!item.unlocked&&!item.hidden);
     if(next)fragment.append(trophyRow(next,{locked:true,next:true}));
     else fragment.append(trophyMessage("Aucun trophée débloqué pour le moment."));
   }else{
-    for(const item of unlockedList.slice(0,trophyExpanded?achievements.length:4))fragment.append(trophyRow(item));
-    if(!trophyExpanded){
-      const next=achievements.find(item=>!item.unlocked&&!item.hidden);
-      if(next)fragment.append(trophyRow(next,{locked:true,next:true}));
-    }else{
-      for(const item of achievements.filter(item=>!item.unlocked))fragment.append(trophyRow(item,{locked:true}));
-    }
+    for(const item of unlockedList.slice(0,4))fragment.append(trophyRow(item));
+    const next=achievements.find(item=>!item.unlocked&&!item.hidden);
+    if(next)fragment.append(trophyRow(next,{locked:true,next:true}));
   }
   list.replaceChildren(fragment);
-  more.hidden=total<=4;
+  more.hidden=!trophyExpanded && list.querySelectorAll('.p-trophy-row').length>=achievements.length;
   more.textContent=trophyExpanded?"Réduire la liste":`Tous les trophées (${total})`;
 }
 function loadTrophies(appId,refresh=false){
@@ -3126,12 +3232,22 @@ function loadTrophies(appId,refresh=false){
   const button=$("p-trophy-refresh");if(button){button.disabled=true;button.classList.add("syncing");}
   const request=fetch("/api/steam/achievements?appId="+encodeURIComponent(appId)+(refresh?"&refresh=1":""),{cache:"no-store"})
     .then(response=>response.json().catch(()=>({ok:false,error:"reponse-illisible"})))
-    .then(result=>trophyCache.set(appId,result))
+    .then(result=>{
+      trophyCache.set(appId,result);
+      const game=S.games.find(item=>item.id===openId);
+      if(game&&!launcherLayer.open&&trophySteamApp(game)===appId&&window.orbitDesktopTrophies.valid(result)){
+        const key=ckey(game.n),previous=trophySummaryCache.get(key);
+        if(!previous||String(previous.appId)===String(appId)){
+          trophySummaryCache.set(key,{...result,appId,achievements:undefined});
+          window.dispatchEvent(new Event("orbit:trophies"));
+        }
+      }
+    })
     .catch(()=>trophyCache.set(appId,{ok:false,error:"reseau"}))
     .finally(()=>{
       trophyPending.delete(appId);
       const current=$("p-trophy-refresh");if(current){current.disabled=false;current.classList.remove("syncing");}
-      if(openId!==null){const game=S.games.find(item=>item.id===openId);if(game&&trophySteamApp(game)===appId)renderTrophies(game);}
+      if(openId!==null){const game=S.games.find(item=>item.id===openId);if(game&&trophySteamApp(game)===appId){renderTrophies(game);if(hasSteamTrophyList(game))window.orbitPersonalTrophies?.render(game,S.activeProfileId);}}
     });
   trophyPending.set(appId,request);return request;
 }
@@ -3317,6 +3433,22 @@ async function savePanelEdits(){
     setPanelSaveState(error?.message||"Enregistrement impossible","error");
   }
 }
+function renderOrbitPlayActions(g, mine, row) {
+  const desktop=window.orbitPlayNav,steamId=String(metaCache.get(ckey(g.n))?.appId||"");
+  const webSteam=!window.tracker && /^\d{1,10}$/.test(steamId);
+  const available=desktop?.canLaunch(g)||webSteam;
+  const launch=document.createElement(webSteam?"a":"button");
+  if(webSteam){launch.href="steam://run/"+steamId;launch.target="_blank";launch.rel="noopener noreferrer";launch.onclick=()=>recordResume(g);}
+  else {launch.type="button";launch.disabled=!available;launch.onclick=()=>desktop?.launch(g,launch);}
+  launch.className="btn steam-launch p-launch-primary";launch.textContent=available?"Lancer le jeu":"Lancement indisponible";row.append(launch);
+  const play=document.createElement("button");play.type="button";play.className="btn p-play-session";play.textContent=mine?"Arrêter le suivi":"Démarrer le suivi";play.setAttribute("aria-label",mine?"Arrêter la session de "+g.n:"Démarrer une session pour "+g.n);play.onclick=()=>mine?stopSession(false):startSession(g.id);row.append(play);
+  const queued=queueKeys().includes(ckey(g.n)),queue=document.createElement("button");queue.type="button";queue.className="btn p-panel-queue";queue.textContent=queued?"Retirer de la file":"\u00c0 jouer ensuite";queue.setAttribute("aria-pressed",String(queued));queue.onclick=()=>{queueGame(g);renderPanel();renderGrid();toast(queued?g.n+" retir\u00e9 de la file":g.n+" ajout\u00e9 \u00e0 la file");};row.append(queue);
+  const sp=document.createElement("span");sp.className="p-launch-note";
+  if(mine)sp.textContent="Session en cours. Le temps se met à jour automatiquement.";
+  else if(!available)sp.textContent="Le suivi manuel reste disponible pour ce jeu.";
+  sp.hidden=!sp.textContent;row.append(sp);
+}
+
 function renderPanel() {
   const moreOpen=$("p-more") && !$("p-more").hidden;
   const g=S.games.find(x=>x.id===openId);if(!g)return;
@@ -3351,16 +3483,15 @@ function renderPanel() {
     syncPanelEditState(readOnly);
   }else{panelDraft=null;panelEditInitialized=false;}
   const sg=sessGame(),mine=sg&&sg.id===g.id,row=$("p-sess");row.textContent="";
-  const launchMeta=metaCache.get(ckey(g.n)),steamId=String(launchMeta?.appId||"").match(/^\d{1,10}$/),metaLoading=!launchMeta&&SRV&&!metaFailed.has(ckey(g.n));let launch;
-  if(steamId){launch=document.createElement("a");launch.href="steam://run/"+steamId[0];launch.target="_blank";launch.rel="noopener noreferrer";launch.title="Lancer "+g.n+" avec Steam";}
-  else{launch=document.createElement("button");launch.type="button";launch.disabled=true;launch.title=!SRV||metaFailed.has(ckey(g.n))?"Aucun identifiant Steam trouvé pour ce jeu.":"Recherche de l’identifiant Steam…";}
-  launch.className="btn steam-launch p-launch-primary";launch.textContent=steamId?"Lancer le jeu":metaLoading?"Recherche de Steam…":"Lancement indisponible";launch.setAttribute("aria-label",steamId?"Lancer "+g.n+" avec Steam":"Lancement Steam indisponible pour "+g.n);launch.addEventListener("click",()=>markGameLaunched(g));row.append(launch);
-  const play=document.createElement("button");play.type="button";play.className="btn p-play-session";play.textContent=mine?"Arrêter le suivi":"Démarrer le suivi";play.setAttribute("aria-label",mine?"Arrêter la session de "+g.n:"Démarrer une session pour "+g.n);play.onclick=()=>mine?stopSession(false):startSession(g.id);row.append(play);
-  const queued=queueKeys().includes(ckey(g.n)),queue=document.createElement("button");queue.type="button";queue.className="btn p-panel-queue";queue.textContent=queued?"Retirer de la file":"\u00c0 jouer ensuite";queue.setAttribute("aria-pressed",String(queued));queue.onclick=()=>{queueGame(g);renderPanel();renderGrid();toast(queued?g.n+" retir\u00e9 de la file":g.n+" ajout\u00e9 \u00e0 la file");};row.append(queue);
-  const sp=document.createElement("span");sp.className="p-launch-note";
-  if(mine)sp.textContent="Session en cours. Le temps se met à jour automatiquement.";
-  else if(!steamId&&!metaLoading)sp.textContent="Aucun identifiant Steam associé à ce jeu. Tu peux quand même démarrer le suivi du temps.";
-  sp.hidden=!sp.textContent;row.append(sp);
+  row.hidden = !launcherLayer.open;
+  if (launcherLayer.open) renderOrbitPlayActions(g, mine, row);
+
+  const overviewBlock = $("p-overview").parentElement;
+  const reading = $("p-read");
+  if(mainLibrary?.isActive()&&!launcherLayer.open) {
+    if($("library-summary").nextElementSibling!==overviewBlock)$("library-summary").after(overviewBlock);
+  } else if (!launcherLayer.open && reading.firstElementChild !== overviewBlock) reading.prepend(overviewBlock);
+  if (launcherLayer.open && overviewBlock.previousElementSibling !== $("p-details")) $("p-details").after(overviewBlock);
   const sessions=(S.sessions||[]).filter(x=>ckey(x.game)===ckey(g.n)).sort((a,b)=>b.start-a.start),all=[...sessions];if(mine)all.unshift({game:g.n,start:S.session.start,durationMs:Date.now()-S.session.start,live:true});
   if(makeTimeAudit) {
     document.getElementById("time-audit")?.remove();
@@ -3377,10 +3508,36 @@ function renderPanel() {
   const description = (meta?.description || "").trim();
   const overview = $("p-overview");
   const excerpt = description.length > 220 ? description.slice(0, 219).replace(/\s+\S*$/, "").trimEnd() + "…" : description;
-  overview.textContent = excerpt;
-  overview.hidden = moreOpen || !excerpt || description === "Aucune information trouvée pour ce jeu.";
+  const opening = description.match(/^.{35,480}?[.!?…](?=\s|$)/s)?.[0];
+  overview.textContent = launcherLayer.open ? excerpt : meta?.pitch || opening || excerpt;
+  overview.hidden = moreOpen || !overview.textContent || overview.textContent === "Aucune information trouvée pour ce jeu.";
+  const discovery = $("p-discovery");
+  discovery.replaceChildren();
+  if (!launcherLayer.open && meta && !moreOpen) {
+    const platforms = {windows: "Windows", mac: "macOS", linux: "Linux"};
+    const facts = [
+      ["Modes de jeu", meta.playModes],
+      ["Plateformes", (meta.platforms || []).map(p => platforms[p] || p)],
+      ["Date de sortie", meta.releaseDate]
+    ];
+    for (const [label, value] of facts) {
+      const text = Array.isArray(value) ? [...new Set(value)].join(" · ") : value;
+      if (!text) continue;
+      const term = document.createElement("dt");
+      const detail = document.createElement("dd");
+      term.textContent = label;
+      detail.textContent = text;
+      const fact = document.createElement("div");
+      fact.append(term, detail);
+      discovery.append(fact);
+    }
+  }
+  discovery.hidden = !discovery.childElementCount;
   const failed=!SRV||metaFailed.has(ckey(g.n));$("p-more").hidden=!moreOpen;const moreBtn=$("p-more-btn");moreBtn.setAttribute("aria-expanded",String(moreOpen));moreBtn.hidden=meta ? meta.source==="Aucune source" && overview.hidden && !moreOpen : failed;moreBtn.closest(".more-area").hidden=moreBtn.hidden && overview.hidden;moreBtn.disabled=!meta;moreBtn.classList.toggle("loading",!meta&&!failed);moreBtn.textContent=meta?(moreOpen?"Masquer les infos":"En savoir plus"):failed?"Informations indisponibles":"Chargement des informations…";if(meta)renderMeta(g,meta);fetchMeta(g);
-  renderTrophies(g);tick();
+  updateLibrarySummary(g);
+  renderTrophies(g);
+  window.orbitPersonalTrophies?.render(g, S.activeProfileId);
+  tick();
 }
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const launcherLayer = $("op-game-layer");
@@ -3394,8 +3551,12 @@ function openLauncherPanel(id, onReturn) {
     return slot;
   });
   launcherLayer.append(...nodes);
+  const highlights=[$("p-time").closest(".read-stat"),$("p-trophies")];
+  const positions=highlights.map(el=>{const slot=document.createComment("fiche Orbit Play");el.before(slot);return slot;});
+  $("p-read").prepend(...highlights);
   restoreLauncher = () => {
     launcherLayer.close();
+    positions.forEach((slot,index)=>slot.replaceWith(highlights[index]));
     slots.forEach((slot, index) => slot.replaceWith(nodes[index]));
     onReturn?.();
   };
@@ -3404,7 +3565,7 @@ function openLauncherPanel(id, onReturn) {
 }
 launcherLayer.addEventListener("cancel", event => { event.preventDefault(); requestClosePanel(); });
 launcherLayer.addEventListener("click", event => { if (event.target === launcherLayer) requestClosePanel(); });
-const tileOf = id => launcherLayer.open ? null : document.querySelector(`.tile[data-id="${id}"]`);
+const tileOf = id => launcherLayer.open || mainLibrary?.isActive() ? null : document.querySelector(`.tile[data-id="${id}"]`);
 function flip(t, p) {
   const a = t.getBoundingClientRect(), b = p.getBoundingClientRect();
   return `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`;
@@ -3484,6 +3645,7 @@ function openPanel(id) {
   document.querySelectorAll(".tile").forEach(x => { x.style.visibility = ""; x.style.opacity = ""; });
   $("p-more").hidden = true;
   openId = id;
+  if(mainLibrary?.isActive()&&!launcherLayer.open)setLibraryPage("about");
   const openedGame=S.games.find(x=>x.id===id);if(openedGame)recordOpened(openedGame);
   const p = $("panel");
   p.inert = false;
@@ -3494,6 +3656,19 @@ function openPanel(id) {
   p.classList.add("on"); p.setAttribute("aria-hidden", "false");
   setPanelBackgroundInert(true);
   p.scrollTop = 0;
+  if(mainLibrary?.isActive()&&!launcherLayer.open&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
+    const source=mainLibrary.originRect();
+    const drift=n=>Math.min(32,Math.max(-32,n*.075));
+    const dx=source?drift(source.x+source.width/2-innerWidth/2):0;
+    const dy=source?drift(source.y+source.height/2-innerHeight/2):14;
+    p.style.transformOrigin="center";
+    p.style.setProperty("--library-return",`translate(${dx*.5}px,${dy*.5}px) scale(.964)`);
+    panelOpenAnim=p.animate([
+      {opacity:0,transform:`translate(${dx}px,${dy}px) scale(.94)`},
+      {opacity:1,offset:.55},
+      {opacity:1,transform:"none"}
+    ],{duration:350,easing:"cubic-bezier(.2,.76,.22,1)"});
+  }
   if (t && reduce) t.style.visibility = "hidden";
   if (t && !reduce) try {
     const from = flip(t, p);
@@ -3509,10 +3684,13 @@ function openPanel(id) {
       const t3 = tileOf(id); if (t3) t3.style.visibility = "hidden";
     });
   } catch (e) { resetPanelStyles(p); if (t) t.style.visibility = "hidden"; }
-  requestAnimationFrame(() => { if (closeSeq === seq) $("p-close").focus({ preventScroll: true }); });
+  requestAnimationFrame(() => { if (closeSeq === seq) (mainLibrary?.isActive()&&!launcherLayer.open?p:$("p-close")).focus({ preventScroll: true }); });
 }
 function closePanel() {
   const id = openId; if (id === null) return; openId = null;
+  const animateLibrary=mainLibrary?.isActive()&&!launcherLayer.open&&!matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const current=animateLibrary?getComputedStyle($("panel")):null;
+  const exitStart=current?{opacity:current.opacity,transform:current.transform}:null;
   const seq = ++closeSeq;
   panelEditing = false; panelDirty = false; panelSaving = false; panelDraft = null; panelEditInitialized = false;
   clearTimeout(panelCloseTimer); panelCloseTimer = 0;
@@ -3550,9 +3728,15 @@ function closePanel() {
       const restore = restoreLauncher;
       restoreLauncher = null;
       restore();
-    } else if (!t2) $("q")?.focus({ preventScroll: true });
+    } else if(mainLibrary?.isActive())mainLibrary.restoreFocus();
+    else if (!t2) $("q")?.focus({ preventScroll: true });
   };
-  if (t && !reduce) {
+  if (animateLibrary) {
+    closingId=id;
+    panelCloseAnim=p.animate([exitStart,{opacity:0,transform:p.style.getPropertyValue("--library-return")||"scale(.964)"}],
+      {duration:205,easing:"cubic-bezier(.42,0,.62,1)",fill:"forwards"});
+    panelCloseAnim.onfinish=done;panelCloseTimer=setTimeout(done,340);
+  } else if (t && !reduce) {
     closingId = id; document.documentElement.classList.add("panel-closing");
     try {
       // Une seule animation de fermeture, terminée par son événement natif.
@@ -3690,6 +3874,8 @@ $("p-del").onclick = async function () {
 
 /* Sessions */
 function startSession(id) {
+  const target=S.games.find(g=>g.id===id);
+  if(!target||!isLibraryGame(target))return;
   if(SRV){
     const game=S.games.find(g=>g.id===id);
     if(game)fetch("/api/session/start",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:game.n,gameId:game.id})}).then(r=>{if(!r.ok)throw Error();toast("Session lancée");}).catch(()=>toast("Impossible de démarrer la session."));
@@ -3739,7 +3925,6 @@ $("sort").onchange = e => {
   fq.o = SORTS[e.target.value] ? e.target.value : "nom";
   renderGrid(); renderFilterSummary(); persistLibraryPreferences();
 };
-$("type").onchange = e => { fq.type = ["games", "apps", "all"].includes(e.target.value) ? e.target.value : "games"; afterFilterChange(); };
 
 /* Clavier */
 
@@ -3818,8 +4003,17 @@ render();
 
 /* Mode pont Discord : actif seulement quand la page est servie par bridge.js */
 function putNow() {
+  const submittedFavorites = new Map(pendingLegacyFavorites);
   return fetch("/api/state", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ games: S.games.map(({ id, n, name, kind, s, c, m, t, firstPlayed, manualDelta, rating, review, tags, platforms, ownership, format, store, purchaseDate, startDate, endDate, importedMinutes, personalNote, detailsVersion }) => ({ id, n, name: name || n, kind, s, c, m, manualDelta, t: t || 0, firstPlayed: firstPlayed || 0, rating, review, tags, platforms, ownership, format, store, purchaseDate, startDate, endDate, importedMinutes, personalNote, detailsVersion })), sessions: S.sessions || [], favorites: S.favorites || [], profiles: S.profiles || [], activeProfileId: S.activeProfileId }) })
-    .then(response => { if (response.ok) setBridgeOnline(true); return response; })
+    .then(response => {
+      if(response.ok){
+        setBridgeOnline(true);
+        for(const [key,wanted] of submittedFavorites){
+          if(pendingLegacyFavorites.get(key)===wanted)pendingLegacyFavorites.delete(key);
+        }
+      }
+      return response;
+    })
     .catch(() => { setBridgeOnline(false); });
 }
 function pushSoon() { if (!SRV || applying) return; clearTimeout(putT); putT = setTimeout(putNow, 400); }
@@ -3876,9 +4070,17 @@ function applyServer(st, first) {
     if (st.recap && typeof st.recap === "object") S.recap = st.recap;
     S.recap.queue = Array.isArray(S.recap.queue) ? S.recap.queue.filter(name=>typeof name==="string"&&name.trim()).slice(0,50) : (S.recap.queue||[]);
     if(sg&&(!previousSession||previousSession.id!==sg.id||previousSession.start!==st.session.start))recordResume(sg,st.session.start);
-    if (Array.isArray(st.favorites) && (!first || st.favorites.length)) S.favorites = [...new Set(st.favorites.map(x => String(x || "").trim()).filter(Boolean))];
+    if (Array.isArray(st.favorites) && (!first || st.favorites.length)) {
+      const favorites = new Set(st.favorites.map(x => String(x || "").trim()).filter(Boolean));
+      for(const [key,wanted] of pendingLegacyFavorites){
+        if(wanted)favorites.add(key);else favorites.delete(key);
+      }
+      S.favorites = [...favorites];
+    }
     if (Array.isArray(st.profiles) && st.profiles.length && (!first || st.profiles.length > 1 || st.profiles[0].id !== "main")) S.profiles = st.profiles;
     if (typeof st.activeProfileId === "string" && S.profiles.some(p => p.id === st.activeProfileId) && (!first || st.profiles?.length > 1 || st.activeProfileId !== "main")) S.activeProfileId = st.activeProfileId;
+    psnScores=(st.psnTrophies||[]).map(row=>({...row,ok:true,synced:true,source:'PSN',
+      keys:[row.name,...row.matches].map(ckey),id:'psn:'+row.platform+':'+row.name}));
     if(st.playDetails)playDetails=st.playDetails;
     applyCoverIndex(st.covers);
     steamPortraits.clear();for(const [key,value] of Object.entries(st.steamCovers||{}))steamPortraits.set(ckey(key),value);
@@ -4046,6 +4248,7 @@ sessionManagerDialog.addEventListener("click",event=>{if(event.target===sessionM
     });
     events.addEventListener("session-saved",event=>{
       const s=JSON.parse(event.data),mins=Math.floor(s.durationMs/60000);
+      if(!window.dispatchEvent(new CustomEvent("orbit:session-saved",{detail:s,cancelable:true})))return;
       toast("Session enregistrée · "+s.game+" · "+(mins?fmt(mins):"moins d’une minute")+" · "+new Date(s.end).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}));
     });
     events.onmessage = e => { try { applyServer(JSON.parse(e.data), false); } catch (error) { console.warn('Mise à jour Orbit impossible'); } };
@@ -4078,6 +4281,109 @@ sessionManagerDialog.addEventListener("click",event=>{if(event.target===sessionM
   connect();
 })();
 
+window.addEventListener("DOMContentLoaded", () => {
+  if (!window.mountOrbitLibrary) return;
+  mainLibrary = window.mountOrbitLibrary({
+    notify: toast,
+    model: () => ({
+      games: S.games.map(g=>({id:g.id,n:g.n,m:g.m,s:normalizeStatus(g.s),c:g.c,tags:manualCollections(g),rating:g.rating??detailsForName(g.n).rating,t:g.t,lastPlayedAt:g.lastPlayedAt,app:!isLibraryGame(g)})),
+      recent: (S.recap?.recent || []).map(x=>x.name),
+      live: sessGame()?.id
+    }),
+    score: name => window.orbitDesktopTrophies.forGame(window.__orbitLauncherBridge, name),
+    sessions: () => {
+      const names=new Set(libraryGames().map(g=>ckey(g.n)));
+      const all=(S.sessions||[]).filter(s=>names.has(ckey(s.game))&&(!s.profileId||s.profileId===S.activeProfileId));
+      const live=liveSession();
+      if(live&&names.has(ckey(live.game)))all.push(live);
+      return all;
+    },
+    live: liveSession, bounds: periodBounds, cover: coverSrc, portrait: steamPortraitSrc, isFavorite,
+    filters: () => ({...fq,key:JSON.stringify(fq)}),
+    favorite(id) {
+      const game = S.games.find(g=>g.id===id);
+      if(!game||panelReadOnly())return toast("Favoris indisponibles pour le moment.");
+      toggleFavoriteGame(game);renderGrid();renderShellNav();
+      if(openId===id) updateLibrarySummary(game);
+    },
+    busy: () => openId!==null || !$("add-dialog").hidden || !!document.querySelector("dialog:modal") || !$("settings-drawer").hidden,
+    open: id => { if(openId===null && S.games.some(g=>g.id===id))openPanel(id); },
+    add: () => $("add-open").click(), home: () => $("home-back").click(),
+    statistics: () => $("activity-stats") ? $("activity-stats").click() : toast("Statistiques momentanément indisponibles."),
+    restore: () => {render();requestAnimationFrame(()=>placeGlass(false));},
+    exitSelection: () => setSelectionMode(false,{render:false,announce:false}),
+    transfer: filter => {Object.assign(fq,filter);syncFilterControls();},
+    advanced: () => $("views-toggle").click(),
+    select: all => {setSelectionMode(true);if(all)selectAllVisible();}
+  });
+},{once:true});
+let libraryUnderline;
+function setLibraryPage(page) {
+  $("p-read").classList.toggle("library-switch",$("panel").classList.contains("on"));
+  if(!$("p-read").classList.contains("library-switch")) $("p-read").style.removeProperty("--library-from");
+  $("p-read").dataset.page=page;
+  for(const button of $("library-pages").children)button.setAttribute("aria-pressed",String(button.dataset.page===page));
+}
+$("library-pages").addEventListener("click",event=>{
+  const button=event.target.closest("[data-page]");
+  if(!button||button.parentElement!==$("library-pages")||button.getAttribute("aria-pressed")==="true")return;
+  const previous=$("library-pages").querySelector('[aria-pressed="true"]');
+  const dx=previous.offsetLeft-button.offsetLeft;
+  const ratio=previous.offsetWidth/Math.max(1,button.offsetWidth);
+  $("p-read").style.setProperty("--library-from",dx<0?"10px":"-10px");
+  setLibraryPage(button.dataset.page);
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches){
+    libraryUnderline?.cancel();
+    libraryUnderline=button.animate([
+      {transform:`translateX(${dx}px) scaleX(${ratio})`},{transform:"none"}
+    ],{pseudoElement:"::after",duration:305,easing:"cubic-bezier(.2,.82,.22,1)"});
+  }
+  button.scrollIntoView({block:"nearest"});
+});
+function updateLibrarySummary(g) {
+  const box=$("library-summary");
+  if(!box)return;
+  box.hidden=!mainLibrary?.isActive()||launcherLayer.open||panelEditing;
+  $("library-empty").hidden=box.hidden||!$("p-overview").parentElement.hidden;
+  $("library-edit-notes").hidden=box.hidden;
+  $("library-edit-notes").disabled=panelReadOnly();
+  $("library-edit-notes").onclick=()=>beginPanelEditing();
+  $("library-score").hidden=true;
+  const heroLine=$("library-when");
+  if(box.hidden){if(heroLine)heroLine.hidden=true;return;}
+  $("p-completion").classList.toggle("mosaic-unset",!Number(g.c));
+  $("p-status").style.setProperty("--status-dot",["#69daab","#f1b675","#bcb7ff","#8bbdff"][statusIndex(g)]||"#aaaab5");
+  const line=heroLine||document.createElement("span");
+  if(!heroLine){line.id="library-when";$("p-status").parentElement.append(line);}
+  line.hidden=false;
+  const last=$("p-last-play")?.textContent;
+  line.textContent=[g.m?fmt(g.m)+" de jeu":"0 min de jeu",last&&"Dernière partie le "+last].filter(Boolean).join("   ·   ");
+  const count=$("p-session-count");
+  if(count && count.textContent==="1")count.nextElementSibling.textContent="Session";
+  $("p-stats").classList.toggle("no-sessions",count?.textContent==="0"&&!last);
+  const fav=$("library-favorite"),active=isFavorite(g);
+  fav.disabled=panelReadOnly();
+  fav.title=active?"Retirer des favoris":"Ajouter aux favoris";
+  fav.setAttribute("aria-label",fav.title);
+  fav.querySelector("span").textContent=active?"En favoris":"Favoris";
+  fav.setAttribute("aria-pressed",String(active));
+  fav.onclick=()=>mainLibrary.favorite(g.id);
+  const score=window.orbitDesktopTrophies.forGame(window.__orbitLauncherBridge,g.n);
+  const row=$("library-score");
+  row.hidden=!score;
+  if(score){
+    $("library-score-count").textContent=window.orbitDesktopTrophies.counts(score)+" · "+score.percent+" %";
+    $("library-score-bar").max=score.total;
+    $("library-score-bar").value=score.unlocked;
+    row.style.setProperty("--library-rest",(100-100*$("library-score-bar").position)+"%");
+  }
+}
+window.addEventListener("orbit:trophies",()=>{
+ if(!mainLibrary?.isActive()||openId===null)return;
+ const game=S.games.find(g=>g.id===openId);
+ if(game)updateLibrarySummary(game);
+});
+
 /* Orbit app shell. Le nom est chargé depuis une seule config partagée avec le pont. */
 (async function bootOrbit(){
   const fallback={name:"orbit",logo:"/icon.svg",colors:{background:"#030304",accent:"#b9c6ff"},sound:{enabled:true,volume:.07},sections:[{id:"library",title:"Bibliothèque",icon:"library",active:true,destination:"library"},{id:"films",title:"Films & séries",icon:"film",active:true,destination:"films"},{id:"music",title:"Musique",icon:"music",active:false,destination:null},{id:"photos",title:"Photos",icon:"photos",active:false,destination:null},{id:"discover",title:"Découvrir",icon:"discover",active:false,destination:null},{id:"settings",title:"Réglages",icon:"settings",active:false,destination:null}]};let config=fallback;
@@ -4106,7 +4412,18 @@ sessionManagerDialog.addEventListener("click",event=>{if(event.target===sessionM
   let effectsQuality=["max","balanced","light"].includes(prefs.effectsQuality)?prefs.effectsQuality:"balanced";let glassQuality=["max","balanced","light"].includes(prefs.glassQuality)?prefs.glassQuality:"balanced";
   function applyEffectsQuality(){document.documentElement.dataset.effectsQuality=effectsQuality;document.documentElement.style.setProperty("--effects-blur",effectsQuality==="max"?"28px":effectsQuality==="light"?"0px":"20px");}
   function applyTileSize(){document.documentElement.dataset.tileSize=tileSize;document.documentElement.style.setProperty("--tile-min",tileSize==="small"?"150px":tileSize==="large"?"260px":"205px");}
-  function saveUiPrefs(){clearTimeout(prefsSaveTimer);prefsSaveTimer=setTimeout(()=>{const value={theme:themeBoot.theme,accent:themeBoot.accent,volume:config.sound.volume,introEnabled,tileSize,effectsQuality,glassQuality};try{localStorage.setItem("orbit-theme",value.theme);localStorage.setItem("orbit-accent",value.accent);localStorage.setItem("orbit-sound-volume",String(value.volume));localStorage.setItem("orbit-intro-enabled",String(value.introEnabled));localStorage.setItem("orbit-tile-size",tileSize);localStorage.setItem("orbit-effects-quality",effectsQuality);localStorage.setItem("orbit-glass-quality",glassQuality);}catch(e){}fetch("/api/preferences",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(value)}).catch(()=>{});},180);}
+  function writeUiPrefs(){const value={theme:themeBoot.theme,accent:themeBoot.accent,volume:config.sound.volume,introEnabled,tileSize,effectsQuality,glassQuality};try{localStorage.setItem("orbit-theme",value.theme);localStorage.setItem("orbit-accent",value.accent);localStorage.setItem("orbit-sound-volume",String(value.volume));localStorage.setItem("orbit-intro-enabled",String(value.introEnabled));localStorage.setItem("orbit-tile-size",tileSize);localStorage.setItem("orbit-effects-quality",effectsQuality);localStorage.setItem("orbit-glass-quality",glassQuality);}catch(e){}return fetch("/api/preferences",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(value)});}
+  function saveUiPrefs(){clearTimeout(prefsSaveTimer);prefsSaveTimer=setTimeout(()=>writeUiPrefs().catch(()=>{}),180);}
+  window.__orbitPrepareUpdate=async()=>{
+    if(!SRV || applying)throw Error("Orbit synchronise encore les données. Réessaie dans un instant.");
+    if(panelDirty || panelSaving || document.querySelector("dialog[open]"))throw Error("Termine la modification en cours avant de redémarrer.");
+    clearTimeout(prefsSaveTimer);clearTimeout(putT);
+    const saved=await putNow();
+    if(!saved?.ok)throw Error("La bibliothèque n’a pas pu être enregistrée.");
+    const settings=await writeUiPrefs();
+    const recap=await fetch("/api/recap",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(S.recap)});
+    if(!settings.ok || !recap.ok)throw Error("Les réglages ou le récapitulatif n’ont pas pu être enregistrés.");
+  };
   window.__orbitFlush=async()=>{saveUiPrefs();await new Promise(resolve=>setTimeout(resolve,220));await putNow();if(SRV)await fetch("/api/recap",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(S.recap)}).catch(()=>{});};
   volumeInput.value=String(Math.round((Number(config.sound.volume)||0)*100));introToggle.checked=introEnabled;accentInput.value=themeBoot.accent||themeBoot.current().tokens["--accent"]||"#b9c6ff";
   const tileSizeInput=document.getElementById("tile-size");try{if(!prefs.tileSize)tileSize=localStorage.getItem("orbit-tile-size")||tileSize;}catch(e){}tileSizeInput.value=tileSize;applyTileSize();tileSizeInput.addEventListener("change",()=>{tileSize=tileSizeInput.value;applyTileSize();saveUiPrefs();});
@@ -4360,7 +4677,7 @@ sessionManagerDialog.addEventListener("click",event=>{if(event.target===sessionM
   }
   function playWhoosh(){playThemeSound("open");}
   let shellRegistry=null,shellMounted=null,shellSwitchTask=Promise.resolve();
-  const shellContext=initial=>({root:document.documentElement,home,library,app:document.getElementById("app"),screen:launcherScreen.classList.contains("on")?"launcher":filmsScreen.classList.contains("on")?"films":library.classList.contains("on")?"library":"home",initial,data:()=>({games:S.games,favorites:S.favorites,profiles:S.profiles,activeProfileId:S.activeProfileId,preferences:{theme:themeBoot.theme,accent:themeBoot.accent}}),actions:{
+  const shellContext=initial=>({root:document.documentElement,home,library,app:document.getElementById("app"),screen:launcherScreen.classList.contains("on")?"launcher":filmsScreen.classList.contains("on")?"films":library.classList.contains("on")?"library":"home",initial,data:()=>({games:libraryGames(),favorites:S.favorites,profiles:S.profiles,activeProfileId:S.activeProfileId,preferences:{theme:themeBoot.theme,accent:themeBoot.accent}}),actions:{
     openSection:id=>{const section=sections.find(x=>x.id===id);if(section?.destination==="library")showScreen("library");else if(section?.destination==="films")showScreen("films");else if(section?.destination==="launcher")showScreen("launcher");else if(id==="settings")openSettings();},
     goHome:()=>{if(openId!==null&&!requestClosePanel())return;showScreen("home");},
     back:()=>{if(openId!==null){if(requestClosePanel())showScreen("home");}else showScreen("home");},
@@ -4374,14 +4691,33 @@ sessionManagerDialog.addEventListener("click",event=>{if(event.target===sessionM
     returnToDefaultTheme:()=>changeTheme("apple-tv"),
     offerDefaultTheme:message=>{if(window.confirm(message))changeTheme("apple-tv");}
   }});
-  window.__orbitLauncherBridge={getData:()=>({games:S.games,favorites:S.favorites,recent:S.recap?.recent||[],recap:S.recap||{},sessions:S.sessions||[],films:window.__orbitFilms?.()||[],session:S.session?{name:S.games.find(game=>game.id===S.session.id)?.n||"",start:S.session.start,source:S.session.source||"manual"}:null}),
+  window.__orbitLauncherBridge={importWpsTitles:names=>{showScreen("library");openAddDialog("names",names.join("\n"));},selectConsoleProfile:id=>shellContext().actions.selectProfile(id),consoleProfile:()=>({intro:introEnabled,profiles:S.profiles,active:S.activeProfileId,name:S.profiles?.find(p=>p.id===S.activeProfileId)?.name||"Orbit"}),getData:()=>({games:libraryGames(),favorites:S.favorites,recent:(S.recap?.recent||[]).filter(r=>isGameName(r.name)),recap:S.recap||{},sessions:gameSessionsOnly(),films:window.__orbitFilms?.()||[],session:sessGame()&&isLibraryGame(sessGame())?{name:sessGame().n,start:S.session.start,source:S.session.source||"manual"}:null}),
     favorite:id=>shellContext().actions.toggleFavorite(id),notify:toast,startTracking:id=>{if(!S.session)startSession(id);},stopTracking:()=>{if(S.session&&S.session.source!=="discord")stopSession(false);},
-    detailsFor:detailsForName,played:id=>{const g=S.games.find(g=>g.id===id);if(g){recordResume(g);markGameLaunched(g);}},coverFor:coverSrc,portraitFor:steamPortraitSrc,loadGameArt,formatTime:fmt,openGame:(id,onReturn)=>{const game=S.games.find(item=>String(item.id)===String(id));if(!game)return;playWhoosh();openLauncherPanel(game.id,onReturn);},goHome:()=>{playThemeSound("back");showScreen("home");},goToLibrary:()=>showScreen("library"),
-    openLauncher:()=>showScreen("launcher"),openFilms:()=>showScreen("films"),openSettings:()=>openSettings(),
-    openFilm:id=>{const item=(window.__orbitFilms?.()||[]).find(value=>value.id===id);if(!item)return;if(!filmsScreen.classList.contains("on"))showScreen("films");viewFilm(item);},
+    detailsFor:detailsForName,played:id=>{const g=S.games.find(g=>g.id===id);if(g)recordResume(g);},coverFor:coverSrc,portraitFor:steamPortraitSrc,loadGameArt,formatTime:fmt,openGame:(id,onReturn)=>{const game=S.games.find(item=>String(item.id)===String(id));if(!game)return;playWhoosh();openLauncherPanel(game.id,onReturn);},goHome:()=>{playThemeSound("back");showScreen("home");},goToLibrary:()=>showScreen("library"),
+    closeGame:()=>requestClosePanel(),openLauncher:()=>showScreen("launcher"),openFilms:()=>showScreen("films"),openSettings:()=>openSettings(),
+    openFilm:(id,section)=>{const item=(window.__orbitFilms?.()||[]).find(value=>value.id===id);if(!item)return;if(!filmsScreen.classList.contains("on"))showScreen("films");viewFilm(item);
+      if(section){
+        const selector=section==="episodes"?".cp-episodes":".cp-where";
+        const start=performance.now();
+        const reveal=()=>{
+          if(!filmDetail?.isOpen())return;
+          const el=filmsScreen.querySelector(selector);
+          if(el?.getClientRects().length&&filmsScreen.classList.contains("on")){
+            el.scrollIntoView({block:"start"});el.focus({preventScroll:true});
+          }else if(performance.now()-start<12000)setTimeout(reveal,120);
+        };
+        setTimeout(reveal,280);
+      }
+    },
     queueGame:id=>{const game=S.games.find(item=>item.id===id||ckey(item.n)===ckey(id));return game?queueGame(game):false;},
     queueMove:(from,to)=>{const queue=Array.isArray(S.recap.queue)?[...S.recap.queue]:[];if(from<0||to<0||from>=queue.length||to>=queue.length||from===to)return false;const [item]=queue.splice(from,1);queue.splice(to,0,item);S.recap.queue=queue;persistRecap();window.dispatchEvent(new CustomEvent("orbit:queue-changed"));return true;},
     queueRemove:id=>{const game=S.games.find(item=>item.id===id||ckey(item.n)===ckey(id));if(!game)return false;S.recap.queue=(S.recap.queue||[]).filter(name=>ckey(name)!==ckey(game.n));persistRecap();window.dispatchEvent(new CustomEvent("orbit:queue-changed"));return true;},
+    trophyAppId:g=>window.orbitPlayNav?.steamIdFor?.(g)||trophySteamApp(g),
+    bigScreenTrophies:async g=>{const id=window.orbitPlayNav?.steamIdFor?.(g)||trophySteamApp(g);if(!id)return null;const prior=trophyCache.get(id),summary=trophySummaryFor(g.n);
+      if(!prior?.ok || Date.now()-prior.fetchedAt>60000 || (summary?.synced && (summary.unlocked!==prior.unlocked || !prior.synced)))await loadTrophies(id);
+      return trophyCache.get(id)||null;},
+    bigScreenMeta:async g=>{const key=ckey(g.n);if(metaCache.has(key))return metaCache.get(key);const r=await fetch("/api/meta?name="+encodeURIComponent(g.n)+"&gameId="+encodeURIComponent(g.id));if(!r.ok)return null;const meta=await r.json();if(meta)metaCache.set(key,meta);return meta;},
+    psnScores:()=>psnScores,psnForAll:name=>ckey(name)?playStationScores(name):[],psnFor:name=>playStationScores(name)[0],
     trophyFor:name=>trophySummaryFor(name),loadTrophies:force=>loadTrophySummaries(force),openStatistics:()=>document.getElementById("activity-stats")?.click(),
     toggleTvMode:()=>window.__orbitTvMode?.toggle?.()||false,isTvMode:()=>window.__orbitTvMode?.enabled||false,
     toggleMiniMode:()=>window.__orbitMiniMode?.toggle?.()||Promise.resolve(false),isMiniMode:()=>window.__orbitMiniMode?.enabled||false};window.dispatchEvent(new Event("orbit:launcher-ready"));
@@ -4408,12 +4744,22 @@ sessionManagerDialog.addEventListener("click",event=>{if(event.target===sessionM
   try{shellRegistry=await import("/themes/index.js");await activateShell(themeBoot.theme,true);}catch(e){console.warn("Shell Orbit indisponible",e);if(themeBoot.theme!=="apple-tv"){themeBoot.theme="apple-tv";themeBoot.apply(false);document.documentElement.dataset.orbitShell="apple-tv";document.documentElement.dataset.theme="default";const css=document.getElementById("orbit-shell-style");if(css)css.textContent=(window.__ORBIT_SHELL_CSS||{})["apple-tv"]||"";try{shellMounted=shellRegistry?.mountShell("apple-tv",shellContext(true));}catch{}saveUiPrefs();}}
   let filmItems=[],filmFilter="home",cinemaStatistics=null;
   window.__orbitFilms=()=>filmItems;
-  let updateFilmHome;
+  let updateFilmHome, cinemaUI;
+  function showCinema() {
+    if (!window.createOrbitCinema) return false;
+    if (!cinemaUI) cinemaUI=window.createOrbitCinema(filmsScreen,{
+      view:viewFilm,edit:openFilmEditor,select:selectFilmTab,icon:"/icon.svg",
+      back:()=>$("films-back").click(),settings:openSettings,stats:()=>$("activity-stats")?.click(),
+      posters:filmPosterButton,discord:$("film-discord"),credit:filmsScreen.querySelector(".tmdb-credit")
+    });
+    cinemaUI.update(filmItems,filmFilter);
+    return true;
+  }
   function selectFilmTab(tab){
     filmFilter=tab;renderFilms();
   }
   const filmHome=$("cinema-home");
-  import("/themes/film-home.js").then(({createFilmHome})=>{
+  if(!window.createOrbitCinema)import("/themes/film-home.js").then(({createFilmHome})=>{
     updateFilmHome=createFilmHome(filmHome,{card:createFilmCard,selectTab:tab=>{
       $("film-search").value="";selectFilmTab(tab);
       document.querySelector('[data-film-filter="'+tab+'"]').focus({preventScroll:true});
@@ -4425,13 +4771,20 @@ sessionManagerDialog.addEventListener("click",event=>{if(event.target===sessionM
   const filmFields={id:document.getElementById("film-id"),title:document.getElementById("film-title"),type:document.getElementById("film-type"),year:document.getElementById("film-year"),releaseDate:document.getElementById("film-release-date"),poster:document.getElementById("film-poster"),status:document.getElementById("film-status"),rating:document.getElementById("film-rating"),watchedAt:document.getElementById("film-watched-at"),season:document.getElementById("film-season"),episode:document.getElementById("film-episode")};
   const filmToday=()=>new Date().toISOString().slice(0,10),filmDate=value=>value?new Date(`${value}T00:00:00`).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"}):"";
   let filmDetail;
-  const filmDetailReady=import("/themes/film-detail.js").then(m=>{
-    filmDetail=m.createFilmDetail({lookup:id=>filmItems.find(x=>x.id===id),search:fetchPosterMatches,edit:openFilmEditor});
-    return filmDetail;
-  }).catch(()=>null);
-  async function viewFilm(item,trigger,date) {
-    const view=await filmDetailReady;
-    if(view)view.open(item,trigger,date);else if(item)openFilmEditor(item);
+  function viewFilm(item,trigger,date) {
+    if(!item)return;
+    if(!window.createCinemaPage)return openFilmEditor(item);
+    filmDetail??=window.createCinemaPage({root:filmsScreen,lookup:id=>filmItems.find(x=>x.id===id),edit:openFilmEditor,
+      onEpisode:updated=>{
+        const current=filmItems.find(x=>x.id===updated.id);
+        if(!current||(current.progressUpdatedAt||0)>(updated.progressUpdatedAt||0))return;
+        ++filmRead;
+        filmItems=filmItems.map(x=>x.id===updated.id?updated:x);
+        try{localStorage.setItem(filmStorageKey,JSON.stringify(filmItems))}catch{}
+        renderFilms();
+      },
+      settings:()=>{openSettings();setTimeout(()=>tmdbKeyInput.focus(),120)}});
+    filmDetail.open(item,trigger,date);
   }
   filmDialog.addEventListener("keydown",e=>{if(e.key==="Escape")e.stopPropagation();});
   filmDialog.addEventListener("close",()=>filmDetail?.refresh());
@@ -4461,6 +4814,8 @@ sessionManagerDialog.addEventListener("click",event=>{if(event.target===sessionM
   function renderFilms(){
     filmDetail?.refresh();
     window.dispatchEvent(new Event("orbit:cinema-changed"));
+    if(cinemaUI || filmsScreen.classList.contains("on")){if(showCinema())return;}
+    else if(window.createOrbitCinema)return;
     const query=document.getElementById("film-search").value.trim().toLocaleLowerCase("fr"),sort=document.getElementById("film-sort").value;
     let visible=filmItems.filter(item=>(filmFilter==="all"?item.status!=="watchlist":filmFilter==="film"||filmFilter==="series"?item.type===filmFilter&&item.status!=="watchlist":item.status===filmFilter)&&(!query||item.title.toLocaleLowerCase("fr").includes(query)));
     visible.sort(sort==="title"?(a,b)=>a.title.localeCompare(b.title,"fr"):sort==="year"?(a,b)=>(b.year||0)-(a.year||0):sort==="rating"?(a,b)=>(b.rating||0)-(a.rating||0): (a,b)=>(b.addedAt||0)-(a.addedAt||0));
@@ -4568,16 +4923,20 @@ sessionManagerDialog.addEventListener("click",event=>{if(event.target===sessionM
     makeTimeAudit=timeAudit;if(openId!==null)renderPanel();
     function dismissViews(){
       if(filmDialog.open) filmDialog.close();
-      if(filmDetail?.dialog.open)filmDetail.dialog.close();
+      if(filmDetail?.isOpen())filmDetail.leave();
       if(settingsOpen)closeSettings();
       if(openId!==null)requestClosePanel();
     }
     mountActivity({stats:async()=>{
         try {
-          const {openStatistics}=await import("/themes/statistics.js");
-          openStatistics({items:()=>filmItems,history:()=>cinemaStatistics,gameData:()=>({
-            games:S.games,sessions:S.sessions||[],details:detailsForName,isGame:isGameName,normalize:ckey,statusNames:ST
-          })});
+          const {openStatistics}=await import("/statistics-hub.js");
+          const bridge=window.__orbitLauncherBridge;
+          const source=["library-screen","launcher-screen"].some(id=>$(id).classList.contains("on"))?"games":
+            filmsScreen.classList.contains("on")&&filmFilter==="series"?"series":"film";
+          openStatistics({bridge,options:window.orbitPlayNav?.analyticsOptions?.(),items:()=>filmItems,history:()=>cinemaStatistics,
+            gameData:()=>({...bridge.getData(),details:detailsForName,isGame:isGameName,normalize:ckey,statusNames:ST}),
+            view:item=>{dismissViews();if(!filmsScreen.classList.contains("on"))showScreen("films");viewFilm(item);}
+          },source);
         } catch { toast("Impossible d’ouvrir les statistiques."); }
       },games:()=>S.games, sessions:()=>S.sessions||[],items:()=>filmItems,isGame:isGameName,
       game:id=>{dismissViews();window.__orbitLauncherBridge.openGame(id);},
@@ -4613,7 +4972,7 @@ sessionManagerDialog.addEventListener("click",event=>{if(event.target===sessionM
   loadFilms();
   import("/themes/continue.js").then(({mountContinue}) => {
     describeProgress = mountContinue({
-      state: () => ({games:S.games, sessions:S.sessions, active:S.session}),
+      state: () => ({games:libraryGames(), sessions:gameSessionsOnly(), active:S.session}),
       series: () => filmItems, key:ckey, isGame:isGameName, details:detailsForName,
       cover: coverSrc,
       openGame: id => window.__orbitLauncherBridge.openGame(id),
@@ -4630,36 +4989,65 @@ sessionManagerDialog.addEventListener("click",event=>{if(event.target===sessionM
     if(switching)return;switching=true;
     const screens=[home,library,filmsScreen,launcherScreen],incoming=target==="library"?library:target==="films"?filmsScreen:target==="launcher"?launcherScreen:home,outgoing=screens.find(screen=>screen.classList.contains("on"))||home,veil=document.getElementById("route-veil"),toLibrary=target==="library";
     const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches,screenMs=+themeBoot.current().animations.screenDurationMs||340;
+    if(outgoing===filmsScreen && target!=="films")filmDetail?.leave();
     if(target==="films" && outgoing!==filmsScreen){
       selectFilmTab(document.querySelector('[data-film-filter="home"]').hidden?"all":"home");
+      if(!cinemaUI)showCinema();
       filmsScreen.scrollTop=0;
     }
-    veil.classList.add("on");
-    setTimeout(()=>{outgoing.classList.remove("on");if(outgoing===launcherScreen)launcherScreen.setAttribute("aria-hidden","true");incoming.classList.add("on","entering");if(incoming===launcherScreen){launcherScreen.setAttribute("aria-hidden","false");window.dispatchEvent(new Event("orbit:launcher-show"));}if(toLibrary){const last=S.recap.lastOpened;document.getElementById("app").scrollTop=Math.max(0,Number(last?.scrollTop)||0);}requestAnimationFrame(()=>veil.classList.remove("on"));setTimeout(()=>{incoming.classList.remove("entering");switching=false;window.__ORBIT_ACTIVE_SHELL?.shell?.onScreenChange?.(target);if(target==="home"){const active=grid.querySelector('[data-active="true"]');if(active)active.focus({preventScroll:true});}else if(target==="films"&&!filmDialog.open&&!filmDetail?.dialog.open)document.querySelector("#film-filters [aria-pressed=true]")?.focus({preventScroll:true});else if(target==="launcher")document.querySelector("[data-op-tab=home]")?.focus({preventScroll:true});},reduced?0:screenMs);},reduced?0:Math.round(screenMs*.42));
+    if(incoming!==launcherScreen)veil.classList.add("on");
+    setTimeout(()=>{outgoing.classList.remove("on");if(outgoing===launcherScreen)launcherScreen.setAttribute("aria-hidden","true");incoming.classList.add("on","entering");if(incoming===launcherScreen){launcherScreen.setAttribute("aria-hidden","false");window.dispatchEvent(new Event("orbit:launcher-show"));}if(toLibrary){const last=S.recap.lastOpened;document.getElementById("app").scrollTop=Math.max(0,Number(last?.scrollTop)||0);}requestAnimationFrame(()=>veil.classList.remove("on"));setTimeout(()=>{incoming.classList.remove("entering");switching=false;window.__ORBIT_ACTIVE_SHELL?.shell?.onScreenChange?.(target);if(target==="home"){const active=home.querySelector('.oh-main:not([hidden]) [aria-current="page"]')||grid.querySelector('[data-active="true"]');if(active)active.focus({preventScroll:true});}else if(target==="films"&&!filmDialog.open&&!filmDetail?.isOpen())document.querySelector(cinemaUI?".oc nav [aria-pressed=true]":"#film-filters [aria-pressed=true]")?.focus({preventScroll:true});else if(target==="launcher")document.querySelector("[data-op-tab][aria-current=page]")?.focus({preventScroll:true});},reduced?0:screenMs);},reduced||incoming===launcherScreen?0:Math.round(screenMs*.42));
   }
   sections.forEach(section=>{const card=document.createElement("button");card.type="button";card.className="section-card";card.dataset.sectionId=section.id;card.dataset.active=String(section.active);card.setAttribute("aria-disabled",String(!section.active));card.innerHTML='<span class="section-icon">'+(icons[section.icon]||"")+'</span><span><span class="section-name"></span><span class="section-state"></span></span>';card.querySelector(".section-name").textContent=section.title;card.querySelector(".section-state").textContent=section.active?"Ouvrir":"À venir";card.dataset.destination=section.destination;
     if(section.id==="settings")card.addEventListener("click",openSettings);else if(section.active&&section.destination==="library")card.addEventListener("click",()=>{playWhoosh();showScreen("library");});else if(section.active&&section.destination==="films")card.addEventListener("click",()=>{playWhoosh();showScreen("films");});else if(section.active&&section.destination==="launcher")card.addEventListener("click",()=>{playWhoosh();showScreen("launcher");});
     let frame=0;card.addEventListener("pointermove",event=>{if(!section.active||event.pointerType==="touch")return;const rect=card.getBoundingClientRect(),x=(event.clientX-rect.left)/rect.width,y=(event.clientY-rect.top)/rect.height;if(frame)cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{card.style.setProperty("--mx",`${x*100}%`);card.style.setProperty("--my",`${y*100}%`);card.style.setProperty("--tilt-y",`${(x-.5)*3}deg`);card.style.setProperty("--tilt-x",`${(.5-y)*2}deg`);});});
     card.addEventListener("pointerleave",()=>{if(frame)cancelAnimationFrame(frame);card.style.setProperty("--tilt-x","0deg");card.style.setProperty("--tilt-y","0deg");card.style.setProperty("--mx","82%");card.style.setProperty("--my","24%");});grid.append(card);});
   const cards=[...grid.querySelectorAll(".section-card")];
+  import("/hub.js").then(({mount})=>mount({home,api:window.__orbitLauncherBridge,showScreen,icons,
+    settings:openSettings,notify:toast,profile:()=>S.activeProfileId,
+    direction:d=>focusDirectional(d)
+  })).catch(e=>console.warn("Accueil Orbit indisponible",e));
   const centerMenuCard=card=>card?.scrollIntoView({block:"nearest",inline:"center",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});
   cards.forEach(card=>card.addEventListener("focus",()=>centerMenuCard(card)));
   home.addEventListener("keydown",e=>{if(!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key))return;const i=cards.indexOf(document.activeElement);if(i<0)return;const cols=matchMedia("(max-width:760px)").matches?2:matchMedia("(max-width:1050px)").matches?3:6;let next=i;if(e.key==="ArrowLeft")next=Math.max(0,i-1);if(e.key==="ArrowRight")next=Math.min(cards.length-1,i+1);if(e.key==="ArrowUp")next=Math.max(0,i-cols);if(e.key==="ArrowDown")next=Math.min(cards.length-1,i+cols);e.preventDefault();cards[next].focus();centerMenuCard(cards[next]);});
   document.getElementById("home-back").addEventListener("click",()=>{if(openId!==null&&!requestClosePanel())return;playThemeSound("back");showScreen("home");});
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&(library.classList.contains("on")||filmsScreen.classList.contains("on")||launcherScreen.classList.contains("on"))&&openId===null){playThemeSound("back");showScreen("home");}});
   function focusDirectional(direction){
-    const scope=$("orbit-stats")?.open?$("orbit-stats"):filmDialog.open?filmDialog:filmDetail?.dialog.open?filmDetail.dialog:settingsOpen?settingsDrawer:openId!==null?$("panel"):launcherScreen.classList.contains("on")?launcherScreen:filmsScreen.classList.contains("on")?filmsScreen:library.classList.contains("on")?library:home;
+    const scope=document.activeElement?.closest("dialog:modal") || [...document.querySelectorAll("dialog:modal")].at(-1) || ($("orbit-stats")?.open?$("orbit-stats"):filmDialog.open?filmDialog:settingsOpen?settingsDrawer:filmDetail?.isOpen()?filmDetail.page:openId!==null?$("panel"):launcherScreen.classList.contains("on")?launcherScreen:filmsScreen.classList.contains("on")?filmsScreen:library.classList.contains("on")?(mainLibrary?.isActive()?mainLibrary.focusRoot():library):home);
     const candidates=[...scope.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),[tabindex="0"]')].filter(x=>x.getClientRects().length&&x.getAttribute("aria-hidden")!=="true");
-    const current=document.activeElement,from=current?.getBoundingClientRect?.();
+    const current=mainLibrary?.activeControl()||document.activeElement,from=current?.getBoundingClientRect?.();
     if(!from||!candidates.includes(current)){candidates[0]?.focus({preventScroll:false});return;}
     const cx=from.left+from.width/2,cy=from.top+from.height/2;
     const next=candidates.filter(x=>x!==current).map(x=>{const r=x.getBoundingClientRect(),dx=r.left+r.width/2-cx,dy=r.top+r.height/2-cy,primary=direction==="left"?-dx:direction==="right"?dx:direction==="up"?-dy:dy,side=direction==="left"||direction==="right"?Math.abs(dy):Math.abs(dx);return{x,primary,side,score:primary+side*1.7};}).filter(x=>x.primary>1).sort((a,b)=>a.score-b.score)[0]?.x;
     if(next){next.focus({preventScroll:true});if(scope===home)centerMenuCard(next);else next.scrollIntoView({block:"nearest",inline:"nearest",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth"});}
   }
   document.addEventListener("keydown",event=>{if((!library.classList.contains("on")&&!filmsScreen.classList.contains("on")&&!launcherScreen.classList.contains("on"))||!/^Arrow(Left|Right|Up|Down)$/.test(event.key)||event.target.matches("input,textarea,select,[contenteditable=true]"))return;event.preventDefault();focusDirectional(event.key.slice(5).toLowerCase());});
-  let gamepadLatch=new Set();const gamepadTimer=setInterval(()=>{if(!navigator.getGamepads)return;const pads=[...navigator.getGamepads()].filter(Boolean),pressed=new Set();for(const pad of pads){const held=(button)=>!!pad.buttons?.[button]?.pressed,axes=pad.axes||[];if(held(12)||axes[1]<-.65)pressed.add("up");if(held(13)||axes[1]>.65)pressed.add("down");if(held(14)||axes[0]<-.65)pressed.add("left");if(held(15)||axes[0]>.65)pressed.add("right");if(held(0))pressed.add("accept");if(held(1))pressed.add("back");}for(const key of pressed)if(!gamepadLatch.has(key)){if(key==="accept")document.activeElement?.click?.();else if(key==="back"){if($("orbit-stats")?.open)$("orbit-stats").close();else if(filmDialog.open)filmDialog.close();else if(filmDetail?.dialog.open)filmDetail.dialog.close();else if(settingsOpen)closeSettings();else if(openId!==null){if(requestClosePanel())showScreen("home");}else if(library.classList.contains("on")||filmsScreen.classList.contains("on")||launcherScreen.classList.contains("on"))showScreen("home");}else focusDirectional(key);}gamepadLatch=pressed;},100);
+  const bigScreenRepeat=new Map();
+  function repeatBigScreenDirection(key) {
+    const dialog=$("op-big");
+    if(!dialog?.open || !["left","right","up","down","previousTab","nextTab"].includes(key))return false;
+    const now=performance.now();
+    const rail=dialog.dataset.view==="home" && $("bs-strip").contains(document.activeElement);
+    const horizontal=["left","right","previousTab","nextTab"].includes(key);
+    const fastRepeat=rail && horizontal;
+    if(!gamepadLatch.has(key)){
+      bigScreenRepeat.set(key,{start:now,next:now+400});
+      return false;
+    }
+    const hold=bigScreenRepeat.get(key);
+    if(!hold || now<hold.next)return false;
+    const elapsed=now-hold.start;
+    const interval=fastRepeat ? Math.max(60,100-(elapsed-400)*.15) : 150;
+    hold.next=now+interval;
+    return true;
+  }
+  // Chromium does not treat a polled controller button as keyboard input.
+  window.addEventListener('pointerdown', () => {
+    document.documentElement.removeAttribute('data-pad-navigation');
+  }, true);
+  let gamepadLatch=new Set();const gamepadTimer=setInterval(()=>{if(!navigator.getGamepads)return;const pads=[...navigator.getGamepads()].filter(Boolean),pressed=new Set();for(const pad of pads){const held=(button)=>!!pad.buttons?.[button]?.pressed,axes=pad.axes||[];if(held(12)||axes[1]<-.65)pressed.add("up");if(held(13)||axes[1]>.65)pressed.add("down");if(held(14)||axes[0]<-.65)pressed.add("left");if(held(15)||axes[0]>.65)pressed.add("right");if(held(0))pressed.add("accept");if(held(1))pressed.add("back");if(held(16)&&$("op-big")?.open)pressed.add("options");if(launcherScreen.classList.contains("on"))for(const [index,name] of [[3,"search"],[9,"options"],[4,"previousTab"],[5,"nextTab"]])if(held(index))pressed.add(name);if(launcherScreen.classList.contains("on")&&!$("op-big")?.open){if(held(2))pressed.add("favorite");if(held(7))pressed.add("quickPlay");}}for(const key of pressed)if(repeatBigScreenDirection(key)||!gamepadLatch.has(key)){document.documentElement.setAttribute('data-pad-navigation','');if(window.orbitPlayNav?.pad(key,gamepadLatch.has(key)))continue;if(mainLibrary?.pad(key))continue;if(key==="accept")document.activeElement?.click?.();else if(key==="back"){if($("orbit-stats")?.open)$("orbit-stats").close();else if(filmDialog.open)filmDialog.close();else if(settingsOpen)closeSettings();else if(filmDetail?.isOpen())filmDetail.close();else if(openId!==null){if(requestClosePanel()&&!mainLibrary?.isActive())showScreen("home");}else if(library.classList.contains("on")||filmsScreen.classList.contains("on")||launcherScreen.classList.contains("on"))showScreen("home");}else focusDirectional(key);}for(const key of gamepadLatch)if(!pressed.has(key))bigScreenRepeat.delete(key);gamepadLatch=pressed;},32);
   window.addEventListener("pagehide",()=>clearInterval(gamepadTimer),{once:true});
-  let introDone=false,introPreviewing=false,introPreviewTimer=0;const finishIntro=()=>{if(introDone)return;introDone=true;intro.classList.add("out");setTimeout(()=>{intro.hidden=true;settingsButton.hidden=false;const first=cards.find(card=>card.dataset.active==="true");first?.focus({preventScroll:true});centerMenuCard(first);},Math.max(250,+themeBoot.current().animations.screenDurationMs||340));};
+  let introDone=false,introPreviewing=false,introPreviewTimer=0;const finishIntro=()=>{if(introDone)return;introDone=true;intro.classList.add("out");setTimeout(()=>{intro.hidden=true;settingsButton.hidden=false;const first=cards.find(card=>card.dataset.active==="true");first?.focus({preventScroll:true});centerMenuCard(first);window.dispatchEvent(new Event("orbit:intro-finished"));},Math.max(250,+themeBoot.current().animations.screenDurationMs||340));};
   const finishIntroPreview=()=>{if(!introPreviewing)return;introPreviewing=false;clearTimeout(introPreviewTimer);intro.classList.add("out");setTimeout(()=>{intro.hidden=true;settingsButton.hidden=false;},Math.max(250,+themeBoot.current().animations.screenDurationMs||340));};
   function replayIntro(){introPreviewing=true;settingsButton.hidden=true;intro.hidden=false;intro.classList.remove("out");const lockup=intro.querySelector(".intro-lockup"),copy=lockup.cloneNode(true);lockup.replaceWith(copy);playThemeSound("intro");introPreviewTimer=setTimeout(finishIntroPreview,Math.max(800,+themeBoot.current().animations.introDurationMs||2400));}
   document.getElementById("replay-intro").addEventListener("click",replayIntro);intro.addEventListener("pointerdown",()=>{if(introPreviewing){finishIntroPreview();return;}if(!introDone){playThemeSound("intro");finishIntro();}});intro.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){if(introPreviewing){event.preventDefault();finishIntroPreview();}else if(!introDone){event.preventDefault();playThemeSound("intro");finishIntro();}}});if(introEnabled)setTimeout(finishIntro,matchMedia("(prefers-reduced-motion: reduce)").matches?0:(+themeBoot.current().animations.introDurationMs||2700));else finishIntro();
@@ -4667,6 +5055,59 @@ sessionManagerDialog.addEventListener("click",event=>{if(event.target===sessionM
   if("serviceWorker" in navigator && location.protocol!=="file:")navigator.serviceWorker.register("/sw.js").catch(()=>{});
 })();
 </script>
-<script src="/launcher.js?v=play-hub-1" defer></script>
+<dialog id="op-big" aria-label="Orbit Play Big Screen">
+  <div class="bs-stage">
+    <div class="bs-scenery" aria-hidden="true"></div>
+    <header class="bs-top"><button type="button" id="bs-games" aria-pressed="true">Jeux</button><button type="button" id="bs-media" aria-pressed="false">Médias</button><button type="button" id="bs-nav-library" class="bs-wps-only">Bibliothèque</button><span class="bs-tools"><button type="button" id="bs-search" aria-label="Rechercher un jeu" title="Rechercher un jeu"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.5"/><path d="m15 15 6 6"/></svg></button><button type="button" id="bs-settings" aria-label="Paramètres"><svg viewBox="0 0 24 24"><path d="m9 3 1-1h4l1 3 3 1 2-1 2 4-2 2v3l2 2-2 4-3-1-2 1-1 2h-4l-1-3-3-1-2 1-2-4 2-2v-3L2 8l2-4 3 1z"/><circle cx="12" cy="12" r="3"/></svg></button><button type="button" id="bs-profile" aria-label="Profil"></button><button type="button" id="bs-controls" aria-label="Centre de contrôle" title="Centre de contrôle (F1)"><svg viewBox="0 0 24 24"><path d="M3 7h8m5 0h5M3 17h3m5 0h10"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg></button><button type="button" id="bs-exit" aria-label="Quitter Big Screen" title="Quitter Big Screen"><svg viewBox="0 0 24 24"><path d="M12 3v9m-5-7a8 8 0 1 0 10 0"/></svg></button></span><time id="bs-clock"></time></header>
+    <nav class="bs-strip" id="bs-strip" aria-label="Jeux installés"></nav>
+    <section id="bs-library-preview" hidden aria-label="Bibliothèque de jeux">
+      <p id="bs-preview-count"></p><div id="bs-preview-art" aria-hidden="true"></div>
+      <button type="button" id="bs-preview-open">Ouvrir la bibliothèque</button>
+    </section>
+    <section class="bs-info" aria-labelledby="bs-title">
+      <button type="button" id="bs-hub-back" aria-label="Retour" title="Retour" hidden><span id="bs-hub-identity" aria-hidden="true"></span><span id="bs-hub-name">Retour</span></button><p class="bs-source" id="bs-source"></p><h1 id="bs-title"></h1><div id="bs-game-logo" aria-hidden="true"></div><p id="bs-excerpt"></p>
+      <p class="bs-meta" id="bs-meta"></p>
+      <div class="bs-actions"><button type="button" id="bs-play">Jouer</button><button type="button" data-bs-page="trophies">Trophées</button><button type="button" data-bs-page="activity">Activité</button><button type="button" data-bs-page="about">À propos</button><button type="button" id="bs-detail" aria-label="Options du jeu" title="Options du jeu" aria-expanded="false" aria-controls="bs-options">•••</button><div id="bs-options" hidden><button type="button" id="bs-show-detail">Informations du jeu</button><button type="button" id="bs-game-music">Choisir une musique…</button><button type="button" id="bs-clear-music">Rétablir la musique par défaut</button><button type="button" id="bs-favorite">Ajouter aux favoris</button></div></div>
+      <p id="bs-feedback" role="status"></p>
+    </section>
+    <button id="bs-welcome-edit" type="button">Personnaliser</button>
+    <section id="bs-welcome" aria-label="Bienvenue" hidden>
+      <nav class="bs-wps-shortcuts bs-wps-only" aria-label="Accès rapides"><button type="button" id="bs-quick-faves">Jeux favoris</button><button type="button" id="bs-quick-random">Jeu au hasard</button></nav>
+      <div class="bs-pads"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6h12c2 0 3 2 4 9s-2 7-5 2l-1-1H8l-1 1c-3 5-6 5-5-2s2-9 4-9zM5 11h6m-3-3v6m8-4h.1m2 3h.1"/></svg>Accessoires</h2><div id="bs-pad-list"></div></div>
+      <div class="bs-library-widget"><button type="button" id="bs-browse-all" aria-label="Ouvrir la bibliothèque">Bibliothèque <span aria-hidden="true">›</span></button><dl><dt>Jeux dans la collection</dt><dd id="bs-welcome-games"></dd><dt>Installés</dt><dd id="bs-welcome-installed"></dd><dt>Favoris</dt><dd id="bs-welcome-faves"></dd></dl></div>
+      <div class="bs-score-widget"><h2><button type="button" id="bs-collection-open">Trophées</button></h2><span id="bs-welcome-cups" aria-hidden="true"></span><strong id="bs-welcome-score"></strong><small id="bs-welcome-total"></small><progress id="bs-welcome-bar" aria-label="Progression des trophées" hidden></progress></div>
+      <div class="bs-recent"><h2>Reprendre</h2><div id="bs-recent-list"></div></div>
+      <div class="bs-fav-widget"><h2>Favoris</h2><div id="bs-welcome-fav"></div></div>
+      <div class="bs-film-widget"><h2>Films et séries</h2><button id="bs-welcome-media" type="button">Ouvrir la collection</button></div>
+      <div class="bs-other-widget"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 1 1 4m-4-7 3 3 3-3m5-3v6l4 2"/></svg>Jeux récents</h2><div id="bs-other-recent"></div></div>
+      <div class="bs-time-widget"><h2><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zm0 4v5l4 2"/></svg>Temps de jeu</h2><strong id="bs-welcome-hours"></strong><small>sur toute la bibliothèque</small></div>
+    </section>
+    <aside id="bs-home-summary" hidden aria-label="Statistiques du jeu"><span id="bs-progress-cell" aria-label="Complétion"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 22v-3h6v-4h6v-4h4V7l-7-2 9-4v10h2v11z"/></svg><strong id="bs-percent"></strong></span><span id="bs-time-cell" title="Temps de jeu"><svg aria-hidden="true" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 1a11 11 0 1 0 0 22 11 11 0 0 0 0-22Zm-1 4h2v9l-6-3 1-2 3 1.5V5Z"/></svg><strong id="bs-home-time"></strong></span></aside>
+    <nav id="bs-home-cards" hidden aria-label="Détails du jeu"><button id="bs-home-trophies"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M7 3h10v6a5 5 0 0 1-10 0zM7 5H3v2a5 5 0 0 0 5 5m9-7h4v2a5 5 0 0 1-5 5m-4 2v5m-4 2h8"/></svg><span class="orbit-cup-counts" id="bs-trophy-metals" hidden></span><small id="bs-trophy-count"></small>Trophées</button><button id="bs-home-activity"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><small id="bs-hours"></small>Activité</button></nav>
+    <button type="button" id="bs-portal-about" hidden>À propos du jeu <span aria-hidden="true">›</span></button>
+    <section id="bs-system" hidden></section>
+    <section id="bs-page" hidden aria-labelledby="bs-page-title"><div class="bs-page-head"><button type="button" id="bs-page-back">Retour</button><p id="bs-page-game"></p><h2 id="bs-page-title"></h2></div><div id="bs-page-body"></div></section>
+    <section id="bs-library" hidden aria-labelledby="bs-library-title"><header><button type="button" id="bs-store-back" hidden aria-label="Retour à l’accueil">‹</button><h2 id="bs-library-title">Bibliothèque de jeux</h2><input type="search" id="bs-query" aria-label="Rechercher un titre" placeholder="Rechercher un titre"></header><nav id="bs-filters" aria-label="Filtrer la bibliothèque"><button type="button" data-library-scope="installed" aria-pressed="true">Installés</button><button type="button" data-library-scope="collection" aria-pressed="false">Ma collection</button><button type="button" data-library-scope="favorites" aria-pressed="false">Favoris</button></nav><nav id="bs-store-tabs" aria-label="Catalogue du Store" hidden><button type="button" data-scope="all">Parcourir</button><button type="button" data-scope="installed">Installés</button><button type="button" data-scope="missing">Non installés</button></nav><div id="bs-platforms" hidden aria-label="Plateformes"></div><div id="bs-library-tools" hidden><span id="bs-library-count" role="status"></span></div><div id="bs-grid"></div><p id="bs-empty" hidden></p></section>
+    <footer id="bs-hints" class="bs-wps-only"><span>Orbit Play</span><span>↔ Parcourir　 ·　 ✕ Sélectionner　 ·　 ○ Retour</span></footer>
+    <section id="bs-center" hidden aria-labelledby="bs-center-title"><div class="bs-tray"><h2 id="bs-center-title">Centre de contrôle</h2><div id="bs-activities"></div><nav aria-label="Commandes rapides"><button type="button" data-bs-command="home"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 11 9-8 9 8v10h-6v-7H9v7H3z"/></svg><span>Accueil</span></button><button type="button" data-bs-command="library"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="4" width="4" height="16" rx="1"/><path d="M11 4v16m4-15 5 14"/></svg><span>Bibliothèque</span></button><button type="button" data-bs-command="sound"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/></svg><span>Son</span></button><button type="button" data-bs-command="exit"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v9m-5-7a8 8 0 1 0 10 0"/></svg><span>Quitter Big Screen</span></button></nav></div></section>
+  </div>
+</dialog>
+<script src="/themes/orbit-play/game-score.js?v=78" defer></script>
+<script src="/themes/orbit-play/console-sound.js?v=78" defer></script>
+<script src="/themes/orbit-play/trophy-cups.js?v=63" defer></script>
+<script src="/themes/orbit-play/trophy-views.js?v=tiles-113" defer></script>
+<link rel="stylesheet" href="/themes/orbit-play/trophy-notice.css?v=trophy-slide-2">
+<script src="/themes/orbit-play/trophy-appearance.js?v=trophy-card-4" defer></script>
+<script src="/themes/orbit-play/trophy-chime.js" defer></script>
+<script src="/themes/orbit-play/personal-trophies.js?v=steam-first" defer></script>
+<script src="/themes/orbit-play/console-pages.js?v=paths-1" defer></script>
+<script src="/themes/orbit-play/welcome-hub.js?v=69" defer></script>
+<script src="/themes/orbit-play/system-screens.js?v=tiles-113" defer></script>
+<script src="/themes/orbit-play/big-screen.js?v=tiles-113" defer></script>
+<script src="/desktop-visuals.js" defer></script>
+<script src="/desktop-stories.js" defer></script>
+<script src="/library-mosaic.js" defer></script>
+<script src="/desktop-gallery.js" defer></script>
+<script src="/launcher.js?v=desktop-totals-114" defer></script>
 
 

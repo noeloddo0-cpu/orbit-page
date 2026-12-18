@@ -1,0 +1,35 @@
+.orbit-personal-list,.orbit-personal-form{display:grid;gap:8px}
+.orbit-personal-form[hidden]{display:none}
+.orbit-personal-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.orbit-personal-row > div{flex:1;min-width:9rem}
+.orbit-personal-row small{display:block;color:var(--muted)}
+.orbit-personal-row img{width:26px;height:34px;object-fit:contain}
+.orbit-personal-form :is(input,select){min-height:34px;padding:5px 8px;color:inherit;background:var(--surface,#262b32);border:1px solid currentColor;border-radius:4px}
+.orbit-trophy-previews{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;padding:0;border:0}
+.orbit-trophy-previews legend{margin-bottom:6px}
+.orbit-trophy-desktop [hidden]{display:none}
+.orbit-trophy-desktop{margin:0;background:transparent}
+.orbit-trophy-notice{container-type:inline-size;display:flex;align-items:center;box-sizing:border-box;aspect-ratio:436/74;overflow:hidden;border:1px solid #ffffff24;border-radius:2.52% / 14.86%;background:linear-gradient(112deg,#25303af5,#171c24f5 65%);color:#f3f5f8;font-family:"Segoe UI",sans-serif;pointer-events:none;animation:orbit-unlock 5500ms linear both,orbit-arrive 350ms cubic-bezier(.15,.55,.3,1) both}
+.orbit-trophy-desktop .orbit-trophy-notice{width:95.4048%}
+.orbit-trophy-in-app{position:fixed;z-index:2147483647;width:min(34.0625vw,60.56vh);right:min(1.64vw,2.92vh);top:min(1.56vw,2.78vh)}
+.orbit-notice-art{display:block;width:10.1cqw;height:10.1cqw;margin:0 3.2cqw;object-fit:cover;border-radius:1cqw;flex:none}
+.orbit-notice-copy{min-width:0;flex:1;padding-right:3cqw;text-align:left}
+.orbit-notice-title{display:flex;align-items:center;gap:1cqw}
+.orbit-notice-title strong,.orbit-notice-copy small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.orbit-notice-title strong{font-size:4.15cqw;font-weight:600;letter-spacing:normal}
+.orbit-notice-copy small{display:block;margin-top:.85cqw;color:#c3cbd2;font-size:3.35cqw}
+.orbit-notice-cup{position:relative;display:block;flex:none;width:3.35cqw;height:4.2cqw;background:var(--cup) center/contain no-repeat;mask:var(--cup) center/contain no-repeat}
+.orbit-trophy-notice[data-tier=bronze]{--cup:url(assets/trophies/bronze.png);--shine:#ffcfac}
+.orbit-trophy-notice[data-tier=silver]{--cup:url(assets/trophies/silver.png);--shine:#ebf9ff}
+.orbit-trophy-notice[data-tier=gold]{--cup:url(assets/trophies/gold.png);--shine:#fff0b0}
+.orbit-trophy-notice[data-tier=platinum]{--cup:url(assets/trophies/platinum.png);--shine:#fff}
+.orbit-notice-cup::after{content:'';position:absolute;inset:0;background:linear-gradient(112deg,transparent 28%,var(--shine) 50%,transparent 72%);animation:orbit-metal .7s .25s both}
+.orbit-trophy-notice[data-tier=platinum] .orbit-notice-cup::after{background:linear-gradient(12deg,transparent 15%,#b5f4ff 42%,white 52%,transparent 85%);animation:orbit-platinum 1.15s .32s both}
+@keyframes orbit-metal{from{transform:translateX(-110%);opacity:0}40%{opacity:.48}to{transform:translateX(110%);opacity:0}}
+@keyframes orbit-platinum{from{transform:translateY(100%);opacity:0}34%{opacity:1}to{transform:translateY(-110%);opacity:0}}
+@keyframes orbit-arrive{from{transform:translateX(7%)}to{transform:translateX(0)}}
+@keyframes orbit-unlock{0%{opacity:0}3.64%,94.55%{opacity:1}98.55%,100%{opacity:0}}
+/* Local Platinum MP3: attack at 0.62 s, energy peak at 0.69 s; playback skips 0.61 s of silence. */
+.orbit-trophy-notice.orbit-local-platinum[data-tier=platinum] .orbit-notice-cup::after{animation:orbit-local-glint 320ms linear both}
+@keyframes orbit-local-glint{from{transform:translateY(100%);opacity:0}25%{transform:translateY(0);opacity:1}to{transform:translateY(-110%);opacity:0}}
+@media(prefers-reduced-motion:reduce){.orbit-trophy-notice,.orbit-notice-cup::after{animation:none}.orbit-notice-cup::after{display:none}}

@@ -34,10 +34,13 @@ export function readWatching(activities, items) {
   return null;
 }
 
+import {markEpisode} from './cinema-progress.js';
+
 export function updateWatchedItem(item,view,completed,now) {
   if(!completed)return item.status==='watchlist'?{...item,status:'watching',progressUpdatedAt:now}:item;
   if(item.type==='series') {
     if(!view.season||!view.episode)return item;
+    if(item.episodeState)return markEpisode(item,item.episodeState,view.season,view.episode,true,now);
     const history=item.episodeHistory||[];
     if(history.some(x=>x.s===view.season&&x.e===view.episode))return item;
     const advance=view.season>(item.season||0)||(view.season===item.season&&view.episode>(item.episode||0));

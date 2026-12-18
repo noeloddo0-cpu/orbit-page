@@ -1,12 +1,18 @@
+import { createCatalogue, gameDuration, createGenreIndex, desktopArtCandidates, desktopArtIndex, desktopArtUrl } from "./desktop-catalogue.mjs";
 import { createViewingTracker, isVideoActivity } from "./discord-viewing.mjs";
+import { trophyCatalogue } from "./trophy-catalogue.mjs";
+import { personalCatalogueWorker } from "./personal-catalogues.mjs";
 import { selectArtwork, fillArtwork } from "./game-art.mjs";
 import { steamRoots, installedSteamGames, localPortrait, imageSize } from "./steam-local.mjs";
-import { getSteamAchievements, getSteamAchievementSummary, getSteamPlaytime, steamAccount } from "./steam-achievements.mjs";
+import { getSteamAchievements, rankedSteamAchievements, getSteamAchievementSummary, getSteamPlaytime, steamAccount } from "./steam-achievements.mjs";
+import { episodeState, markEpisode } from "./cinema-progress.js";
 import { withCinemaStatistics } from "./cinema-statistics.mjs";
 import { createCoopIndex } from "./orbit-activity.mjs";
 import { createRequire } from "node:module";
+import orbitApplications from './application-kinds.cjs';
 import { shells as SHELL_REGISTRY } from "./themes/index.js";
 import { createLogger } from "./orbit-log.mjs";
+import { createGridArt, verifyKey, imageType } from "./desktop-gridart.mjs";
 import { getSecret, setSecret, deleteSecret, secretsAvailable } from "./orbit-secrets.mjs";
 import { buildMetaDocument, isStableId, LIBRARY_VERSION, parseMetaDocument, stableGameId } from "./orbit-library.mjs";
 import { cleanTitle, entryFromItem, entryFromRow, IMPORT_MAX_ROWS, nameSimilarity, readCsvDocument, reportToCsv, SIMILARITY_THRESHOLD } from "./orbit-import.mjs";
@@ -21,6 +27,9 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const DATA_DIR = process.env.GAME_TRACKER_DATA_DIR || __dirname;
+const desktopGenreIndex=createGenreIndex(path.join(DATA_DIR,"desktop-store-cache"));
+const desktopCatalogue=createCatalogue(getJson,path.join(DATA_DIR,"desktop-store-cache"),gameDuration);
+const personalCatalogues = personalCatalogueWorker({dataDir:DATA_DIR,games:()=>state.games,metadata:gameMeta});
 const ASSET_DIR = process.env.GAME_TRACKER_ASSET_DIR || __dirname;
 const logger = createLogger({ dir: DATA_DIR, component: 'bridge', console: process.env.ORBIT_LOG_CONSOLE === '1' });
 const startedAt = Date.now();
@@ -42,6 +51,8 @@ loadEnv();
 const pick = (...k) => { for (const x of k) if (process.env[x]) return process.env[x]; return ""; };
 let savedConfig = {};
 try { savedConfig = JSON.parse(fs.readFileSync(path.join(DATA_DIR, "config.json"), "utf8")); } catch (e) {}
+const gridArt = createGridArt(path.join(DATA_DIR,"desktop-grid-art"));
+const gridKey = async () => pick("STEAMGRIDDB_API_KEY") || (secretsAvailable() && await getSecret("steamGridKey"));
 const ENCRYPTED_DISCORD_TOKEN = await getSecret("discordToken");
 const TOKEN = pick("DISCORD_TOKEN", "BOT_TOKEN", "TOKEN") || ENCRYPTED_DISCORD_TOKEN || savedConfig.botToken || "";
 const USER_ID = pick("DISCORD_USER_ID", "USER_ID", "TARGET_USER_ID", "DISCORD_ID") || savedConfig.discordUserId || "";
@@ -133,7 +144,7 @@ const SHELL_CSS = Object.fromEntries(Object.keys(SHELLS).map(id => {
   catch { return [id, ""]; }
 }));
 const UI_THEMES = new Set(Object.keys(THEMES).filter(id => Object.hasOwn(SHELLS, id)));
-const LEGACY_THEME_IDS = { minuit: "apple-tv", ocean: "apple-tv", aurore: "apple-tv", foret: "apple-tv", braise: "apple-tv", clair: "apple-tv" };
+const LEGACY_THEME_IDS = { "liquid-glass": "glass-premium", "ultima-transparent": "glass-premium", minuit: "apple-tv", ocean: "apple-tv", aurore: "apple-tv", foret: "apple-tv", braise: "apple-tv", clair: "apple-tv" };
 function validTheme(id) { return UI_THEMES.has(id) ? id : (LEGACY_THEME_IDS[id] && UI_THEMES.has(LEGACY_THEME_IDS[id]) ? LEGACY_THEME_IDS[id] : "apple-tv"); }
 const LIBRARY_SORTS = new Set(["nom", "statut", "temps", "recent"]);
 const LIBRARY_TYPES = new Set(["games", "apps", "all"]);
@@ -141,6 +152,7 @@ function sanitizeLibraryFilters(value) {
   const filter = value && typeof value === "object" ? value : {};
   const status = filter.s === null || filter.s === undefined || filter.s === "" ? null : Number(filter.s);
   return {
+    ...(typeof filter.collection === "string" && filter.collection.trim() ? {collection: filter.collection.trim().slice(0, 60)} : {}),
     q: String(filter.q || "").slice(0, 200),
     s: Number.isInteger(status) && status >= 0 && status <= 5 ? status : null,
     c: ["", "0", "1", "2"].includes(String(filter.c ?? "")) ? String(filter.c ?? "") : "",
@@ -161,6 +173,7 @@ function sanitizeLibraryViews(value) {
       id: typeof view.id === "string" && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,99}$/.test(view.id) ? view.id : crypto.randomUUID(),
       name,
       filter: {
+        ...(typeof filter.collection === "string" && filter.collection.trim() ? {collection: filter.collection.trim().slice(0, 60)} : {}),
         q: String(filter.q || "").slice(0, 200),
         s: Number.isInteger(status) && status >= 0 && status <= 5 ? status : null,
         c: completion,
@@ -173,10 +186,10 @@ function sanitizeLibraryViews(value) {
   }).filter((view) => view && view.name);
 }
 function readUiPrefs() {
-  const defaults = { theme: validTheme("apple-tv"), accent: "", volume: 0.07, introEnabled: true, tileSize: "medium", effectsQuality: "balanced", glassQuality: "balanced", libraryViews: [], libraryFilters: sanitizeLibraryFilters() };
+  const defaults = { theme: validTheme("apple-tv"), accent: "", volume: 0.07, introEnabled: true, tileSize: "medium", effectsQuality: "balanced", glassQuality: "balanced", classicLibrary: false, libraryViews: [], libraryFilters: sanitizeLibraryFilters() };
   try {
     const p = settingsDocument;
-    return { theme: validTheme(p.theme), accent: /^#[\da-f]{6}$/i.test(p.accent || "") ? p.accent : "", volume: Number.isFinite(+p.volume) ? Math.max(0, Math.min(1, +p.volume)) : defaults.volume, introEnabled: typeof p.introEnabled === "boolean" ? p.introEnabled : true, tileSize: ["small","medium","large"].includes(p.tileSize) ? p.tileSize : defaults.tileSize, effectsQuality: ["max","balanced","light"].includes(p.effectsQuality) ? p.effectsQuality : defaults.effectsQuality, glassQuality: ["max","balanced","light"].includes(p.glassQuality) ? p.glassQuality : defaults.glassQuality, libraryViews: sanitizeLibraryViews(p.libraryViews), libraryFilters: sanitizeLibraryFilters(p.libraryFilters) };
+    return { theme: validTheme(p.theme), accent: /^#[\da-f]{6}$/i.test(p.accent || "") ? p.accent : "", volume: Number.isFinite(+p.volume) ? Math.max(0, Math.min(1, +p.volume)) : defaults.volume, introEnabled: typeof p.introEnabled === "boolean" ? p.introEnabled : true, tileSize: ["small","medium","large"].includes(p.tileSize) ? p.tileSize : defaults.tileSize, effectsQuality: ["max","balanced","light"].includes(p.effectsQuality) ? p.effectsQuality : defaults.effectsQuality, glassQuality: ["max","balanced","light"].includes(p.glassQuality) ? p.glassQuality : defaults.glassQuality, classicLibrary: p.classicLibrary === true, libraryViews: sanitizeLibraryViews(p.libraryViews), libraryFilters: sanitizeLibraryFilters(p.libraryFilters) };
   } catch (e) { return defaults; }
 }
 const DEFAULT_APP_CONFIG = {
@@ -317,9 +330,10 @@ function nextGameId(name) {
 }
 function newGame(name, status = 2) {
   const clean = String(name || "").replace(/[®™©]/g, "").trim();
+  const kind = orbitApplications.isApp(clean) ? "app" : "game";
   if (state.schemaVersion === LIBRARY_VERSION) {
     return {
-      id: nextGameId(clean), name: clean, n: clean, kind: "game", status, s: normalizeStatus(status),
+      id: nextGameId(clean), name: clean, n: clean, kind, status, s: normalizeStatus(status),
       completion: 0, c: 0, minutes: 0, m: 0, manualDelta: 0, firstPlayedAt: 0, firstPlayed: 0,
       lastPlayedAt: 0, t: 0, rating: 0, review: "", tags: [], platforms: [], ownership: "",
       format: "", store: "", purchaseDate: "", startDate: "", endDate: "",
@@ -327,7 +341,7 @@ function newGame(name, status = 2) {
       createdAt: Date.now(), updatedAt: Date.now()
     };
   }
-  return { n: clean, s: status, c: 0, m: 0, t: 0 };
+  return { n: clean, kind, s: status, c: 0, m: 0, t: 0 };
 }
 state.sessions = state.sessions
   .filter(session => !isTombstoned(session))
@@ -343,6 +357,9 @@ function gameMeta(game) {
   if (!game) return {};
   if (state.schemaVersion === LIBRARY_VERSION) return state.meta[game.id] || {};
   return state.meta[metaKey(game.n)] || {};
+}
+function isApplication(game, name) {
+  return orbitApplications.isApp(game?.name || game?.n || name,game?.kind,gameMeta(game).playDetails?.kind);
 }
 function gameMetaKey(game) {
   if (!game) return "";
@@ -492,7 +509,7 @@ function writeLibrary() {
   try { atomicWrite(DATA, document); return true; }
   catch (e) { logger.error("Sauvegarde impossible", { error: e }); return false; }
 }
-function saveRecap() { try { atomicWrite(RECAP_FILE, recap); } catch (e) { logger.error("Sauvegarde du récap impossible", { error: e }); } }
+function saveRecap() { try { atomicWrite(RECAP_FILE, recap); return true; } catch (e) { logger.error("Sauvegarde du récap impossible", { error: e }); return false; } }
 function saveMeta() {
   try {
     const value = state.schemaVersion === LIBRARY_VERSION
@@ -557,7 +574,7 @@ function playDetailsIndex() {
     const note = typeof g.personalNote === "string" && g.personalNote.trim() ? g.personalNote : (legacy ? (details.note || "") : "");
     const review = typeof g.review === "string" && g.review.trim() ? g.review : (legacy ? (details.review || "") : "");
     const value = { ...details,
-      kind: g.kind === "app" ? "app" : "game",
+      kind: isApplication(g) ? "app" : "game",
       note,
       collections,
       platforms,
@@ -645,6 +662,7 @@ function syncSteamState() {
   const times = localSteamPlaytime(true);
   let linked = 0, playtime = 0;
   for (const game of state.games) {
+    if(isApplication(game))continue;
     const key = gameMetaKey(game), meta = state.meta[key] || { title: game.name || game.n };
     const appId = byName.get(ckey(game.n || game.name)) || (ids.has(Number(meta.localSteamId)) ? Number(meta.localSteamId) : null);
     const steam = appId ? times.get(String(appId)) : null;
@@ -677,6 +695,7 @@ const HOUR = 3600000;
 const ART_FORMAT_VERSION = 3;
 let portraitJob, coverTimer, coverLibrarySignature;
 function scheduleCovers() {
+  if (process.env.ORBIT_DISABLE_AUTO_ENRICHMENT === '1') return;
   if (!coverTimer) coverTimer = setTimeout(() => {
     coverTimer = null;
     if (portraitJob) { portraitJob.then(scheduleCovers, scheduleCovers); return; }
@@ -791,7 +810,13 @@ async function syncSteamArt(force) {
   const total = Object.keys(steamPortraitIndex()).length;
   return {ok:true, added, total, missing:state.games.length-total};
 }
-const payload = () => ({ schemaVersion: state.schemaVersion, games: state.games, sessions: state.sessions, session: state.session, favorites: state.favorites, favoriteOrphans: state.favoriteOrphans, profiles: state.profiles, activeProfileId: state.activeProfileId, recap, discord: { status: disc.status, playing: disc.playing }, ...artworkIndices(), playDetails: playDetailsIndex() });
+let psnTrophies = {};
+try {
+  psnTrophies = JSON.parse(fs.readFileSync(path.join(DATA_DIR,'psn-trophies.json'),'utf8'));
+} catch (error) {
+  if (error.code !== 'ENOENT') logger.error('Lecture des trophées PlayStation impossible', { error });
+}
+const payload = () => ({ psnTrophies: psnTrophies.profileId === state.activeProfileId ? psnTrophies.entries : [], schemaVersion: state.schemaVersion, games: state.games.map(game=>isApplication(game)?{...game,kind:"app"}:game), sessions: state.sessions, session: state.session, favorites: state.favorites, favoriteOrphans: state.favoriteOrphans, profiles: state.profiles, activeProfileId: state.activeProfileId, recap, discord: { status: disc.status, playing: disc.playing }, ...artworkIndices(), playDetails: playDetailsIndex() });
 const clients = new Set();
 function broadcast() { const d = "data: " + JSON.stringify(payload()) + "\n\n"; for (const r of clients) r.write(d); }
 let healthCache = { at: 0, value: null };
@@ -894,13 +919,14 @@ function healthReport() {
   const missingCovers = state.games.filter(game => !covered.has(ckey(game.n || game.name)));
   const filmsWithoutPoster = cinema.items.filter(item => item.type === 'film' && !item.poster);
   const gamesWithoutKind = state.games.filter(game => !["game", "app"].includes(game.kind) && !["game", "app"].includes(gameMeta(game)?.playDetails?.kind));
-  const apps = state.games.filter(game => game.kind === "app" || gameMeta(game)?.playDetails?.kind === "app");
+  const apps = state.games.filter(game => isApplication(game));
   const statusCounts = {};
   for (const game of state.games) statusCounts[normalizeStatus(game.s)] = (statusCounts[normalizeStatus(game.s)] || 0) + 1;
   let coversFiles = 0;
   try { coversFiles = fs.readdirSync(COVERS).filter(name => ['.jpg', '.jpeg', '.png', '.webp'].includes(path.extname(name).toLowerCase())).length; } catch {}
-  const sessionMinutes = Math.round(state.sessions.reduce((total, session) => total + Math.max(0, Number(session.durationMs) || Number(session.minutes) * 60000 || 0), 0) / 60000);
-  const gameMinutes = state.games.reduce((total, game) => total + Math.max(0, Number(game.m) || 0), 0);
+  const gameSessions = state.sessions.filter(s=>!isApplication(findGameById(s.gameId)||findGameByName(s.game),s.game));
+  const sessionMinutes = Math.round(gameSessions.reduce((total, session) => total + Math.max(0, Number(session.durationMs) || Number(session.minutes) * 60000 || 0), 0) / 60000);
+  const gameMinutes = state.games.filter(game=>!isApplication(game)).reduce((total, game) => total + Math.max(0, Number(game.m) || 0), 0);
   const items = {
     orphanSessions: orphanSessions.map(session => mark("orphanSessions", {
       target: session.id,
@@ -2091,19 +2117,21 @@ async function steamMeta(name) {
   const data = await getJson("https://store.steampowered.com/api/appdetails/?" + new URLSearchParams({ appids: item.id, l: "french", cc: "fr" }));
   const details = data && data[item.id] && data[item.id].success ? data[item.id].data : {};
   return {
-    title: details.name || item.name, description: plainText(details.about_the_game || details.short_description || ""),
+    title: details.name || item.name, tagline: plainText(details.short_description || ""), description: plainText(details.about_the_game || details.short_description || ""),
+    pitch: plainText(details.short_description || ""),
+    playModes: (details.categories || []).filter(c => [1, 2, 9, 24, 36, 37, 38, 39, 47, 48, 49].includes(c.id)).map(c => c.description).filter(Boolean),
     developers: details.developers || [], publishers: details.publishers || [], releaseDate: details.release_date && details.release_date.date || "",
     genres: (details.genres || []).map(x => x.description).filter(Boolean), platforms: Object.keys(details.platforms || {}).filter(k => details.platforms[k]),
     image: details.library_assets && details.library_assets.hero_image || details.header_image || item.tiny_image || "",
     source: "Steam", sourceUrl: `https://store.steampowered.com/app/${item.id}/`, appId: item.id
   };
 }
-async function rawgMeta(name) {
+async function rawgMeta(name, exactOnly = false) {
   if (!RAWG_KEY) return null;
   const q = new URLSearchParams({ key: RAWG_KEY, search: name, page_size: "5" });
   const search = await getJson("https://api.rawg.io/api/games?" + q);
   const list = Array.isArray(search.results) ? search.results : [];
-  const item = list.find(x => ckey(x.name || "") === ckey(name)) || list[0];
+  const item = list.find(x => ckey(x.name || "") === ckey(name)) || (!exactOnly && list[0]);
   if (!item) return null;
   const details = item.id ? await getJson(`https://api.rawg.io/api/games/${item.id}?key=${encodeURIComponent(RAWG_KEY)}`) : item;
   return {
@@ -2111,7 +2139,7 @@ async function rawgMeta(name) {
     developers: (details.developers || []).map(x => x.name).filter(Boolean), publishers: (details.publishers || []).map(x => x.name).filter(Boolean),
     releaseDate: details.released || "", genres: (details.genres || []).map(x => x.name).filter(Boolean),
     platforms: (details.platforms || []).map(x => x.platform && x.platform.name).filter(Boolean),
-    image: details.background_image || item.background_image || "", source: "RAWG", sourceUrl: details.website || `https://rawg.io/games/${details.slug || item.slug || ""}`
+    image: details.background_image || item.background_image || "", source: "RAWG", sourceUrl: (!exactOnly && details.website) || `https://rawg.io/games/${details.slug || item.slug || ""}`
   };
 }
 async function wikiMeta(name) {
@@ -2144,7 +2172,10 @@ async function fetchGameMeta(name, requestedId = "") {
   broadcast();
   return state.meta[key];
 }
-function scheduleEnrichment(name) { setTimeout(() => { fetchGameMeta(name).catch(() => {}); }, 1200); }
+function scheduleEnrichment(name) {
+  if (process.env.ORBIT_DISABLE_AUTO_ENRICHMENT === '1') return;
+  setTimeout(() => { fetchGameMeta(name).catch(() => {}); }, 1200);
+}
 
 /* ---------- Suivi des sessions ---------- */
 function findGame(name) {
@@ -2157,6 +2188,7 @@ function findGame(name) {
   const k = ckey(name);
   let best = null, diff = 1e9;
   for (const x of state.games) {
+    if(isApplication(x))continue;
     const a = ckey(x.n || x.name);
     if (Math.min(a.length, k.length) >= 5 && (a.startsWith(k) || k.startsWith(a))) {
       const d = Math.abs(a.length - k.length);
@@ -2167,9 +2199,8 @@ function findGame(name) {
 }
 function startSession(name, source="discord", requestedId="") {
   let g = findGameById(requestedId) || findGame(name);
+  if(orbitApplications.isApp(name) || isApplication(g,name))return;
   if (!g) { g = newGame(name, 2); state.games.push(g); console.log("Nouveau jeu ajouté :", g.name || g.n); }
-  // Lancer un jeu ou démarrer une session ne doit jamais changer son statut.
-  g.s = normalizeStatus(g.s);
   const gameName = g.name || g.n;
   state.session = { id: crypto.randomUUID(), gameId: state.schemaVersion === LIBRARY_VERSION ? g.id : gameIdFor(gameName), name: gameName, start: Date.now(), mins: 0, source };
   g.t = Date.now();
@@ -2182,12 +2213,14 @@ function tickSession() {
   const se = state.session; if (!se) return;
   const g = findGameById(se.gameId) || state.games.find(x => (x.name || x.n) === se.name);
   if (!g) { state.session = null; return; }
+  if (isApplication(g)) { rawPlaying=null; disc.playing=null; endSession(false); return; }
   const add = Math.floor((Date.now() - se.start) / MINUTE) - se.mins;
   if (add > 0) { g.m = Math.max(0, Number(g.m) || 0) + add; g.minutes = g.m; se.mins += add; g.t = Date.now(); if (state.schemaVersion === LIBRARY_VERSION) { g.lastPlayedAt = g.t; g.updatedAt = g.t; } save(); broadcast(); }
 }
-function endSession() {
+function endSession(accrue=true) {
   if (!state.session) return;
-  tickSession();
+  if(accrue)tickSession();
+  if (!state.session) return;
   const current = { ...state.session }, ended = Date.now();
   const completed = normalizeSession({ id: current.id, source: current.source, game: current.name, gameId: current.gameId, start: current.start, end: ended, durationMs: Math.max(0, ended - current.start), minutes: Math.max(0, current.mins), updatedAt: ended });
   if (completed) {
@@ -2250,7 +2283,14 @@ function applyPresence(p) {
   const activities=p?.activities || [];
   videoActivities=activities.filter(isVideoActivity);
   viewing.update(videoActivities);
-  setPlaying(activities.find(a=>a.type===0 && !isVideoActivity(a))?.name || null);
+  let added=false;
+  for (const activity of activities) {
+    if (![0,2,3].includes(activity.type) || !orbitApplications.isApp(activity.name) || findGameByName(activity.name)) continue;
+    state.games.push(newGame(activity.name));added=true;
+  }
+  if(added)save();
+  setPlaying(activities.find(a=>a.type===0 && !isVideoActivity(a) && !isApplication(findGameByName(a.name),a.name))?.name || null);
+  if(added)broadcast();
 }
 setInterval(()=>viewing.tick(),10000).unref();
 function startDiscord() {
@@ -2295,13 +2335,14 @@ function sendSecurityHeaders(res, nonce) {
     "base-uri 'self'",
     "object-src 'none'",
     "frame-ancestors 'none'",
+    "frame-src https://www.youtube-nocookie.com/embed/",
     "form-action 'self'",
     `script-src 'self'${nonce ? ` 'nonce-${nonce}'` : ""}`,
     "style-src 'self' 'unsafe-inline'",
-    "img-src 'self' data: blob: https://cdn.cloudflare.steamstatic.com https://shared.akamai.steamstatic.com https://image.tmdb.org https://images.igdb.com",
+    "img-src 'self' data: blob: https://cdn.cloudflare.steamstatic.com https://shared.akamai.steamstatic.com https://shared.fastly.steamstatic.com https://shared.cloudflare.steamstatic.com https://cdn.akamai.steamstatic.com https://image.tmdb.org https://images.igdb.com",
     "font-src 'self' data:",
     "connect-src 'self'",
-    "media-src 'self' blob:",
+    "media-src 'self' blob: https://video.akamai.steamstatic.com",
     "worker-src 'self'",
     "manifest-src 'self'"
   ].join("; "));
@@ -2318,6 +2359,9 @@ function renderLibraryPage(nonce) {
   page = page.replace(/<script(?![^>]*\bsrc=)(?![^>]*\bnonce=)/gi, `<script nonce="${nonce}"`);
   return page;
 }
+export function desktopActivity(){return {session:state.session,profile:state.activeProfileId||'main'};}
+const desktopArtKey = game => game.id || ckey(game.name || game.n);
+let bigScreenSteamRoots;
 http.createServer(async (req, res) => {
   const parsed = new URL(req.url, `http://127.0.0.1:${PORT}`), url = parsed.pathname;
   const nonce = crypto.randomBytes(18).toString("base64");
@@ -2329,9 +2373,30 @@ http.createServer(async (req, res) => {
     if ((origin && !allowedOrigins.has(String(origin))) || (site && !["same-origin", "none"].includes(String(site)))) return json(403, { error: "origine refusée" });
     if (!["GET", "HEAD", "OPTIONS"].includes(req.method) && req.headers["x-orbit-token"] !== BRIDGE_TOKEN) return json(403, { error: "jeton requis", code: "token_required" });
   }
+  const steamVisual = /^\/api\/game-visual\/(\d{1,10})\/(logo\.png|library_hero\.jpg)$/.exec(url);
+  if (steamVisual && req.method === "GET") {
+    const [, id, name] = steamVisual;
+    bigScreenSteamRoots ??= steamRoots();
+    for (const root of bigScreenSteamRoots) {
+      const cache = path.join(root, "appcache", "librarycache");
+      const candidates = parsed.searchParams.get("desktop")==="1"
+        ? await desktopArtCandidates(cache,id,name)
+        : [path.join(cache,id,name),path.join(cache,id+"_"+name)];
+      for (const file of candidates) {
+        try {
+          const info = await fs.promises.stat(file);
+          if (!info.isFile() || info.size > 16*1024*1024) continue;
+          const bytes = await fs.promises.readFile(file);
+          res.writeHead(200, {"Content-Type":name==="logo.png"?"image/png":"image/jpeg","Cache-Control":"private, max-age=3600"});
+          return res.end(bytes);
+        } catch {}
+      }
+    }
+    return json(404,{error:"Visuel absent"});
+  }
   const limitedFamily = url === "/api/search-games" ? "search" : url === "/api/meta" ? "meta" : url.startsWith("/api/steam") ? "steam" : url.startsWith("/api/cinema") ? "cinema" : "";
   if (limitedFamily && rateLimited(limitedFamily)) { res.setHeader("Retry-After", "60"); return json(429, { error: "trop de requêtes, réessaie dans une minute" }); }
-  if (req.method === "GET" && (url === "/launcher.css" || url === "/launcher.js")) {
+  if (req.method === "GET" && (["/desktop-visuals.js","/desktop-visuals.css","/desktop-stories.css","/desktop-stories.js","/desktop-gallery.js","/desktop-gallery.css","/desktop-game-page.mjs","/desktop-studio.mjs","/desktop-journal.mjs","/desktop-trophies.js","/library-mosaic.js","/library-mosaic.css","/library-panel.css","/statistics-hub.js","/statistics-hub.css","/cinema-ui.js","/cinema-ui.css","/hub.js","/home-design.js","/home-studio.js","/home-studio.css","/hub-data.js","/hub.css","/cinema-progress.js","/cinema-page.js","/cinema-page.css"].includes(url) || url === "/launcher.css" || url === "/launcher.js" || url === "/application-kinds.cjs")) {
     const file = path.join(ASSET_DIR, url.slice(1));
     if (!fs.existsSync(file)) { res.writeHead(404); return res.end("Not found"); }
     res.writeHead(200, { "Content-Type": url.endsWith(".css") ? "text/css; charset=utf-8" : "text/javascript; charset=utf-8", "Cache-Control": "no-cache" }); return res.end(fs.readFileSync(file));
@@ -2350,8 +2415,8 @@ http.createServer(async (req, res) => {
   if (url.startsWith("/themes/") && req.method === "GET") {
     let relative = ""; try { relative = decodeURIComponent(url.slice("/themes/".length)); } catch (e) { res.writeHead(400); return res.end("Bad path"); }
     const root = path.resolve(THEMES_DIR), file = path.resolve(root, relative), ext = path.extname(file).toLowerCase();
-    if (!file.startsWith(root + path.sep) || ![".js", ".css", ".json", ".woff2", ".webp"].includes(ext) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); return res.end("Not found"); }
-    const type = ext === ".js" ? "text/javascript; charset=utf-8" : ext === ".css" ? "text/css; charset=utf-8" : ext === ".webp" ? "image/webp" : ext === ".woff2" ? "font/woff2" : "application/json; charset=utf-8";
+    if (!file.startsWith(root + path.sep) || ![".js", ".css", ".json", ".woff2", ".webp", ".png"].includes(ext) || !fs.existsSync(file) || !fs.statSync(file).isFile()) { res.writeHead(404); return res.end("Not found"); }
+    const type = ext === ".js" ? "text/javascript; charset=utf-8" : ext === ".css" ? "text/css; charset=utf-8" : ext === ".webp" ? "image/webp" : ext === ".png" ? "image/png" : ext === ".woff2" ? "font/woff2" : "application/json; charset=utf-8";
     res.writeHead(200, { "Content-Type": type, "Cache-Control": "no-cache" }); return res.end(fs.readFileSync(file));
   }
   if (url === "/app-config.json" && req.method === "GET") return json(200, APP_CONFIG);
@@ -2492,6 +2557,169 @@ http.createServer(async (req, res) => {
     try { return json(200, { results: await searchGameCandidates(name) }); }
     catch (e) { return json(200, { results: [] }); }
   }
+  if(url==="/api/hub-feed"&&req.method==="POST"){
+    if(rateLimited("search"))return json(429,{error:"limit"});
+    try{
+      const data=JSON.parse(await body(req,4000));
+      const {feed}=await import("./hub-feed.mjs");
+      return json(200,await feed(data,data?.type==="cinema"?await tmdbKey():null));
+    }catch(error){return json(503,{error:error.message==="configuration"?"configuration":"offline"})}
+  }
+  if (url === "/api/desktop-preferences"){
+    const file=path.join(DATA_DIR,"desktop-preferences.json");
+    res.setHeader("Cache-Control","no-store");
+    try {
+      const bodyData=req.method==="PUT"?JSON.parse(await body(req,2e6)):null;
+      const prefs=fs.existsSync(file)?JSON.parse(fs.readFileSync(file,"utf8")):{};
+      if(req.method==="GET")return json(200,prefs);
+      if(req.method!=="PUT")return json(405,{});
+      const {key,value}=bodyData;
+      const kind=typeof key==="string" && key.split("-").pop();
+      const globalSetting=["size","preview","immersive"].includes(key);
+      if(!globalSetting&&!state.profiles.some(p=>key===p.id+"-"+kind))return json(400,{});
+      if(!globalSetting&&!["avatar","banner","pins","hub"].includes(kind))return json(400,{});
+      if(value===null)delete prefs[key];
+      else {
+        if(typeof value!=="string")return json(400,{});
+        if(globalSetting && !(key==="size"?/^1[1-9]0$|^2[0-5]0$/.test(value):["yes","no"].includes(value)))return json(400,{});
+        if(kind==="hub"){
+          const hub=JSON.parse(value);
+          if(!hub||typeof hub!=="object"||Array.isArray(hub)||value.length>240000)return json(400,{});
+        }
+        if(kind==="pins"){
+          const pins=JSON.parse(value);
+          if(!Array.isArray(pins)||pins.length>3||!pins.every(v=>typeof v==="string"&&v.length<500))return json(400,{});
+        }
+        if(["avatar","banner"].includes(kind)&&!/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/.test(value))return json(400,{});
+        prefs[key]=value;
+      }
+      const tmp=file+".tmp";
+      fs.writeFileSync(tmp,JSON.stringify(prefs));
+      fs.renameSync(tmp,file);
+      return json(200,{ok:true});
+    }catch{return json(400,{error:"Enregistrement impossible"});}
+  }
+  if (url === "/api/desktop-earned" && req.method==="GET"){
+    const rows={};
+    for (const id of new Set((parsed.searchParams.get("ids")||"").split(",").slice(0,12))){
+      if(!/^\d{1,10}$/.test(id)) continue;
+      const list=getSteamAchievements(id);
+      if(list.ok && list.synced)rows[id]=list.achievements.filter(t=>t.unlocked).map(({id,title,icon,unlockTime})=>({id,title,icon,unlockTime}));
+    }
+    res.setHeader("Cache-Control","no-store");
+    return json(200,rows);
+  }
+  if (url === "/api/desktop-grid") {
+    res.setHeader("Cache-Control","no-store");
+    if (req.method === "GET") return json(200,{enabled:!!(await gridKey()),editable:secretsAvailable() && !pick("STEAMGRIDDB_API_KEY")});
+    if (!secretsAvailable() || pick("STEAMGRIDDB_API_KEY")) return json(403,{error:"Configuration externe"});
+    try {
+      if(req.method==="DELETE") await deleteSecret("steamGridKey");
+      else if(req.method==="PUT"){
+        const {key}=JSON.parse(await body(req,1024));
+        if(typeof key!=="string" || !/^[a-zA-Z0-9_-]{16,128}$/.test(key) || !await verifyKey(key))return json(400,{error:"Clé invalide"});
+        await setSecret("steamGridKey", key);
+      } else return json(405,{});
+      return json(200,{enabled:!!(await gridKey()),editable:true});
+    }catch{return json(400,{error:"Vérifie la clé et la connexion à SteamGridDB."});}
+  }
+  if (url.startsWith("/api/desktop-grid/")) {
+    res.setHeader("Cache-Control","no-store");
+    const route=url.slice("/api/desktop-grid/".length), get=req.method==="GET";
+    const p=parsed.searchParams, kind=p.get("kind"),ref=p.get("ref");
+    function image(bytes) {
+      const type=bytes && imageType(bytes);
+      if(!type)return json(404,{});
+      res.writeHead(200,{"Content-Type":type,"X-Content-Type-Options":"nosniff","Cache-Control":"private, max-age=86400"});
+      return res.end(bytes);
+    }
+    try {
+      if(get && route==="selected")return image(await gridArt.selected(ref));
+      if(get && route==="asset")return image(await gridArt.asset(ref,p.get("thumb")==="1"));
+      if(get && route==="index"){
+        const rows=await gridArt.index();
+        return json(200,state.games.flatMap(g=>{
+          const visuals=rows.get(String(desktopArtKey(g)));
+          return visuals?[{id:g.id,name:g.name||g.n,visuals}]:[];
+        }));
+      }
+      if(get && route==="search")return json(200,await gridArt.search(p.get("q"),await gridKey()));
+      const game=findGameById(p.get("gameId")) || findGameByName(p.get("name"));
+      if(!game)return json(404,{});
+      const owner=String(desktopArtKey(game)),name=game.name||game.n;
+      if(req.method==="PUT" && route==="selection"){
+        const data=JSON.parse(await body(req,1024));
+        if(data.ref!==null && !(await gridKey()))return json(401,{});
+        return json(200,await gridArt.choose(owner,kind,data.ref));
+      }
+      const m=gameMeta(game),steam=m.localSteamId||game.steamAppId||m.appId||m.playDetails?.steamAppId;
+      const opts={
+        platform:p.get("platform")||(steam?"steam":""),
+        platformId:p.get("platformId")||steam,
+        id:(await gridArt.index()).get(owner)?.match
+      };
+      if(get && route==="image")return image(await gridArt(name,kind,await gridKey(),opts));
+      if(get && route==="gallery"){
+        if(p.has("id"))opts.id=Number(p.get("id"));
+        return json(200,await gridArt.gallery(owner,name,kind,await gridKey(),{...opts,type:p.get("type"),page:p.get("page")}));
+      }
+      return json(404,{});
+    } catch(e) {return json([401,403,429].includes(e.status)?e.status:503,{});}
+  }
+  if (req.method === "GET" && url === "/api/desktop-art-index") {
+    try { return json(200, await desktopArtIndex(path.join(DATA_DIR,"desktop-game-art"), state.games, desktopArtKey)); }
+    catch { return json(503, {error:"Index des images indisponible"}); }
+  }
+  if(url==="/api/desktop-art"){
+    const game=findGameById(parsed.searchParams.get("gameId")) || findGameByName(parsed.searchParams.get("name"));
+    const kind=parsed.searchParams.get("kind");
+    if(!game || !["background","logo"].includes(kind))return json(404,{error:"Visuel inconnu"});
+    const dir=path.join(DATA_DIR,"desktop-game-art");
+    const id=crypto.createHash("sha256").update(String(desktopArtKey(game))).digest("hex");
+    const file=path.join(dir,id+"-"+kind+".webp");
+    try{
+      if(req.method==="PUT"){
+        const {value}=JSON.parse(await body(req,12e6));
+        if(value===null){await fs.promises.rm(file,{force:true});return json(200,{url:null});}
+        if(typeof value!=="string" || !value.startsWith("data:image/webp;base64,"))return json(400,{error:"Format invalide"});
+        const bytes=Buffer.from(value.slice(23),"base64");
+        if(bytes.toString("ascii",0,4)!=="RIFF" || bytes.toString("ascii",8,12)!=="WEBP")return json(400,{error:"Image invalide"});
+        await fs.promises.mkdir(dir,{recursive:true});const tmp=file+"."+crypto.randomUUID()+".tmp";
+        await fs.promises.writeFile(tmp,bytes);await fs.promises.rename(tmp,file);
+      }else if(req.method!=="GET")return json(405,{error:"Méthode inconnue"});
+      const stat=await fs.promises.stat(file);
+      if(req.method==="GET" && parsed.searchParams.has("image")){
+        const bytes=await fs.promises.readFile(file);res.writeHead(200,{"Content-Type":"image/webp","Cache-Control":"private, max-age=3600"});return res.end(bytes);
+      }
+      return json(200,{url:desktopArtUrl(game,kind,stat.mtimeMs)});
+    }catch(error){if(error.code==="ENOENT" && req.method==="GET" && !parsed.searchParams.has("image"))return json(200,{url:null});return json(error.code==="ENOENT"?404:400,{error:"Visuel indisponible"});}
+  }
+  if(req.method==="GET" && url==="/api/desktop-storage")return json(200,installedSteamGames().filter(g=>g.sizeBytes>0).map(({name,sizeBytes})=>({name,sizeBytes})));
+  if (req.method === "GET" && (url === "/api/desktop-index" || url === "/api/desktop-dossier")) {
+    const desktopGenres=await desktopGenreIndex.read();
+    const tags = g => desktopGenres.get(g.name || g.n) || {genres:gameMeta(g).genres || [],franchises:gameMeta(g).franchises || []};
+    const library = state.games.filter(g=>!isApplication(g));
+    if(url.endsWith("index")) return json(200,Object.fromEntries(library.map(g=>[g.name || g.n,tags(g)])));
+    const requestedName=parsed.searchParams.get("name");
+    const game = findGameById(parsed.searchParams.get("gameId")) || (requestedName && findGameByName(requestedName));
+    if(!game || isApplication(game)) return json(404,{error:"Jeu introuvable"});
+    if(rateLimited("meta")) return json(429,{error:"Patiente un instant"});
+    const m=gameMeta(game), name=game.name || game.n;
+    let info,offline=false;
+    try {info=await desktopCatalogue(name,m.localSteamId || game.steamAppId || (ckey(m.title)===ckey(name)?m.appId:null));}
+    catch {offline=true;}
+    if(!info && !m.description && RAWG_KEY){
+      try{
+        const raw=await rawgMeta(name,true);
+        if(raw)info={description:raw.description,developers:raw.developers,publishers:raw.publishers,release:raw.releaseDate,genres:raw.genres,platforms:raw.platforms,sourceUrl:raw.sourceUrl};
+      }catch{}
+    }
+    if(info)await desktopGenreIndex.update(name,info);
+    else info={sourceUrl:m.sourceUrl,synopsis:m.pitch,description:m.description,developers:m.developers,publishers:m.publishers,release:m.releaseDate,platforms:m.platforms,...tags(game)};
+    const genres=new Set(info.genres || []);
+    const similar=library.filter(g=>g!==game).map(g=>({id:g.id,n:g.name||g.n,score:tags(g).genres.filter(v=>genres.has(v)).length})).filter(g=>g.score).sort((a,b)=>b.score-a.score || a.n.localeCompare(b.n)).slice(0,6);
+    return json(200,{info,offline,similar});
+  }
   if (url === "/api/meta" && req.method === "GET") {
     const name = (parsed.searchParams.get("name") || "").trim(), gameId = (parsed.searchParams.get("gameId") || "").trim();
     if (!name && !gameId) return json(400, { error: "nom manquant" });
@@ -2556,6 +2784,20 @@ http.createServer(async (req, res) => {
       saveMeta(); broadcast(); return json(200, { ok: true, cover: { f: filename, v }, gameId: game?.id || null });
     } catch (e) { return json(400, { error: "image impossible à enregistrer" }); }
   }
+  if (url === "/api/personal-catalogues" && req.method === "GET") {
+    const id = new URL(req.url,"http://localhost").searchParams.get("id");
+    try { return json(200,id ? await personalCatalogues.list(id) : await personalCatalogues.index()); }
+    catch { return json(503,{error:"listes-indisponibles"}); }
+  }
+  if (url === "/api/trophy-catalogue" && req.method === "GET") {
+    const name = new URL(req.url, "http://localhost").searchParams.get("name");
+    const game = state.games.find(g => (g.name || g.n) === name);
+    if (!game || isApplication(game)) return json(404, { error: "jeu-introuvable" });
+    const meta = gameMeta(game);
+    const id = meta.localSteamId || meta.appId || meta.playDetails?.steamAppId;
+    try { return json(200, await trophyCatalogue(DATA_DIR, name, id)); }
+    catch { return json(503, { error: "catalogue-indisponible" }); }
+  }
   if (url === "/api/steam/achievements" && req.method === "GET") {
     try {
       const params = new URL(req.url, "http://127.0.0.1").searchParams;
@@ -2563,7 +2805,7 @@ http.createServer(async (req, res) => {
       const mapped = name ? playDetailsIndex()[ckey(name)]?.steamAppId : null;
       const appId = String(params.get("appId") || mapped || "").match(/^\d{1,10}$/)?.[0];
       if (!appId) return json(404, { ok: false, error: "appid-introuvable" });
-      return json(200, getSteamAchievements(appId, { refresh: params.get("refresh") === "1" }));
+      return json(200, await rankedSteamAchievements(appId, { refresh: params.get("refresh") === "1" }));
     } catch (error) {
       return json(500, { ok: false, error: "lecture-impossible", message: error.message });
     }
@@ -2684,6 +2926,15 @@ http.createServer(async (req, res) => {
       return json(200, { results: (Array.isArray(result.results) ? result.results : []).slice(0, 10).map(item => ({ id: Number(item.id), title: item.title || item.name || "", originalTitle: item.original_title || item.original_name || "", date: item.release_date || item.first_air_date || "", posterPath: item.poster_path || "", overview: item.overview || "" })) });
     } catch (error) { return json(502, { error: "Impossible de joindre TMDB" }); }
   }
+  if (url === "/api/cinema/media" && req.method === "POST") {
+    try {
+      const input = JSON.parse(await body(req, 5000));
+      const { fetchCinemaMedia } = await import("./cinema-media.mjs");
+      return json(200, await fetchCinemaMedia(input, await tmdbKey()));
+    } catch (error) {
+      return json(error.reason ? error.status : 502, { error: error.reason || "offline" });
+    }
+  }
   if (url === "/api/cinema/details" && req.method === "POST") {
     try {
       const input = JSON.parse(await body(req, 2000));
@@ -2710,6 +2961,35 @@ http.createServer(async (req, res) => {
       return json(200, { episodeGuide, id: Number(item.id), title: item.title || item.name || "", originalTitle: item.original_title || item.original_name || "", date, releaseDate: /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : "", posterPath: item.poster_path || "", overview: item.overview || "", genres: Array.isArray(item.genres) ? item.genres.map(g=>String(g.name||"")).filter(Boolean).slice(0,20) : [], runtime: Number.isInteger(runtime) && runtime > 0 ? runtime : null });
     } catch (error) { return json(502, { error: "Impossible de charger la fiche TMDB" }); }
   }
+  if (url === "/api/cinema/season" && req.method === "POST") {
+    let input;
+    try { input=JSON.parse(await body(req,2000)); } catch { return json(400,{error:"invalid"}); }
+    const item=cinema.items.find(x=>x.id===input?.id&&x.type==="series");
+    if(!item)return json(404,{error:"missing"});
+    const {season,episode,seen}=input;
+    const write=episode!==undefined;
+    if(!Number.isInteger(season)||season<0||season>1000||
+      (write&&(!Number.isInteger(episode)||episode<1||typeof seen!=="boolean")))return json(400,{error:"invalid"});
+    try {
+      const {fetchCinemaMedia,fetchSeason}=await import("./cinema-media.mjs");
+      const key=await tmdbKey();
+      const info=await fetchCinemaMedia({id:Number(item.tmdbId)||null,title:item.title,year:item.year,type:item.type},key);
+      if(info.id!==input.tvId||!info.seasonList.some(s=>s.number===season))return json(409,{error:"match"});
+      const data=await fetchSeason(info.id,season,key);
+      if(!write)return json(200,data);
+      if(!data.episodes.some(x=>x.number===episode))return json(400,{error:"invalid"});
+      const current=cinema.items.find(x=>x.id===item.id);
+      if(!current||current.type!==item.type||current.tmdbId!==item.tmdbId||current.title!==item.title||
+        current.year!==item.year||(current.progressUpdatedAt||0)!==input.revision)
+        return json(409,{error:"changed",item:current});
+      const updated=markEpisode(current,episodeState(current,info),season,episode,seen);
+      if(current!==updated){
+        try{saveCinema({...cinema,items:cinema.items.map(x=>x===current?updated:x)})}
+        catch{return json(500,{error:"disk"})}
+      }
+      return json(200,{item:updated});
+    }catch(error){return json(error.reason?error.status:502,{error:error.reason||"offline"})}
+  }
   if (url === "/api/cinema/episode" && req.method === "POST") {
     let input;
     try { input = JSON.parse(await body(req, 2000)); } catch { return json(400,{error:"Progression invalide."}); }
@@ -2725,9 +3005,9 @@ http.createServer(async (req, res) => {
           (next.season === season + 1 && next.episode === 1)))
       return json(400,{error:"Épisode invalide."});
     const at=Date.now();
-    const updated = {...item,season:next.season,episode:next.episode,progressUpdatedAt:at,
+    const updated = item.episodeState?markEpisode(item,item.episodeState,next.season,next.episode,true,at):{...item,season:next.season,episode:next.episode,progressUpdatedAt:at,
       episodeHistory:[...(item.episodeHistory||[]),{s:next.season,e:next.episode,at}]};
-    if (next.final === true) {
+    if (!item.episodeState && next.final === true) {
       updated.status="watched";
       const now=new Date();
       const day=[now.getFullYear(),String(now.getMonth()+1).padStart(2,"0"),String(now.getDate()).padStart(2,"0")].join("-");
@@ -2775,6 +3055,12 @@ http.createServer(async (req, res) => {
           for (const key of ["status","season","episode","watchedAt","firstWatchedAt","watchedDates"])
             items.at(-1)[key]=previous[key];
         }
+        if(type==="series"&&previous?.type==="series"){
+          const row=items.at(-1);
+          const edited=["status","season","episode"].some(k=>(row[k]??null)!==(previous[k]??null));
+          if(edited)row.progressUpdatedAt=Math.max(Date.now(),(previous.progressUpdatedAt||0)+1);
+          else if(previous.episodeState)row.episodeState=previous.episodeState;
+        }
       }
       const nextCinema = { ...cinema, items };
       saveCinema(nextCinema);
@@ -2782,7 +3068,11 @@ http.createServer(async (req, res) => {
       return json(200, { ok: true, count: items.length });
     } catch (e) { return json(400, { error: "Impossible d’enregistrer les films et séries" }); }
   }
-  if (url === "/api/flush" && req.method === "POST") { endSession(); writeLibrary(); saveRecap(); return json(200, { ok: true }); }
+  if (url === "/api/flush" && req.method === "POST") {
+    endSession();
+    const librarySaved=writeLibrary(),recapSaved=saveRecap();
+    return librarySaved && recapSaved ? json(200,{ok:true}) : json(500,{error:"Enregistrement sur disque impossible"});
+  }
   if (url === "/api/preferences" && req.method === "PUT") {
     try {
       const p = JSON.parse(await body(req, 24000)), clean = readUiPrefs();
@@ -2793,6 +3083,7 @@ http.createServer(async (req, res) => {
       if (["small","medium","large"].includes(p.tileSize)) clean.tileSize = p.tileSize;
       if (["max","balanced","light"].includes(p.effectsQuality)) clean.effectsQuality = p.effectsQuality;
       if (["max","balanced","light"].includes(p.glassQuality)) clean.glassQuality = p.glassQuality;
+      if (typeof p.classicLibrary === "boolean") clean.classicLibrary = p.classicLibrary;
       if (Object.hasOwn(p, "libraryViews")) clean.libraryViews = sanitizeLibraryViews(p.libraryViews);
       if (Object.hasOwn(p, "libraryFilters")) clean.libraryFilters = sanitizeLibraryFilters(p.libraryFilters);
       settingsDocument = { version: 1, ...clean }; atomicWrite(SETTINGS_FILE, settingsDocument);
@@ -2801,10 +3092,11 @@ http.createServer(async (req, res) => {
   }
   if (url === "/api/recap" && req.method === "PUT") {
     try {
-      const value = JSON.parse(await body(req, 12000));
+      const value = JSON.parse(await body(req, 2 * 1024 * 1024));
+      if (!Object.hasOwn(value,"lastOpened")) value.lastOpened=recap.lastOpened ?? null;
       if (value.lastOpened !== null && (!value.lastOpened || typeof value.lastOpened.name !== "string" || !Number.isFinite(+value.lastOpened.at))) return json(400, { error: "dernier jeu invalide" });
       recap = { version: 1, lastOpened: value.lastOpened ? { name: value.lastOpened.name.slice(0, 200), at: +value.lastOpened.at, scrollTop: Math.max(0, +value.lastOpened.scrollTop || 0) } : null, recent: Array.isArray(value.recent) ? value.recent.filter(x => x && typeof x.name === "string" && Number.isFinite(+x.at)).slice(0, 20).map(x => ({ name: x.name.slice(0, 200), at: +x.at })) : [], gameStats: value.gameStats && typeof value.gameStats === "object" && !Array.isArray(value.gameStats) ? value.gameStats : {}, queue: Array.isArray(value.queue) ? value.queue.filter(name => typeof name === "string" && name.trim()).map(name => name.slice(0, 200)).slice(0, 50) : [] };
-      saveRecap(); return json(200, { ok: true });
+      return saveRecap() ? json(200,{ok:true}) : json(500,{error:"Enregistrement du récap impossible"});
     } catch (e) { return json(400, { error: "Récap invalide" }); }
   }
   if (url === "/api/v1/sessions" && req.method === "GET") {
@@ -2942,6 +3234,7 @@ http.createServer(async (req, res) => {
       const game = findGameById(b.gameId) || findGame(b.name);
       const name = String(b.name || game?.name || game?.n || "").trim();
       if (!name) return json(400, { error: "jeu manquant" });
+      if (orbitApplications.isApp(name) || isApplication(game,name)) return json(400,{error:"Le temps des applications est séparé du temps de jeu."});
       if (state.session) endSession();
       startSession(name, "manual", game?.id || b.gameId || "");
       broadcast();
@@ -3315,7 +3608,16 @@ http.createServer(async (req, res) => {
       }
       const known = new Set(state.games.map(g => ckey(g.n)));
       const priorGames=new Map(state.games.map(g=>[ckey(g.n),g]));
-      state.games = b.games.filter(g => g && typeof g.n === "string" && g.n.trim()).map(g => ({ n: g.n, s: normalizeStatus(g.s), c: g.c | 0, m: Math.max(0, g.m | 0), manualDelta: Number.isSafeInteger(g.manualDelta)?g.manualDelta:(priorGames.get(ckey(g.n))?.manualDelta||0), t: +g.t || 0, firstPlayed: Math.max(0, +g.firstPlayed || 0) }));
+      state.games = b.games.filter(g => g && typeof g.n === "string" && g.n.trim()).map(g => {
+        const prior = priorGames.get(ckey(g.n));
+        const kind = g.kind === "game" || g.kind === "app" ? g.kind : prior?.kind;
+        return {
+          n: g.n, ...(kind === "app" || kind === "game" ? {kind} : {}),
+          s: normalizeStatus(g.s), c: g.c | 0, m: Math.max(0, g.m | 0),
+          manualDelta: Number.isSafeInteger(g.manualDelta) ? g.manualDelta : (prior?.manualDelta || 0),
+          t: +g.t || 0, firstPlayed: Math.max(0, +g.firstPlayed || 0)
+        };
+      });
       if (Array.isArray(b.sessions)) {
         const seen = new Set();
         state.sessions = b.sessions
@@ -3361,6 +3663,9 @@ http.createServer(async (req, res) => {
   console.log(`Token : ${TOKEN ? "ok" : "ABSENT"} · ID utilisateur : ${USER_ID ? "ok" : "ABSENT"} · ID serveur : ${GUILD_ID ? "ok" : "non précisé (1er serveur)"}`);
   onCoverLibraryChange();
   setInterval(scheduleCovers, HOUR).unref();
+  const refreshPersonalCatalogues = () => personalCatalogues.run().catch(error => logger.warn('Import des trophées perso',{error}));
+  void refreshPersonalCatalogues();
+  setInterval(refreshPersonalCatalogues,60000).unref();
   startDiscord();
 });
 process.on("SIGINT", () => { endSession(); writeLibrary(); saveRecap(); process.exit(0); });

@@ -107,6 +107,7 @@ test('Premier lancement du pont avec une bibliothèque vide et sans identifiants
   const base = 'http://127.0.0.1:' + port;
   const env = {
     BRIDGE_PORT: String(port),
+    ORBIT_BRIDGE_TOKEN: 'temporary-test-' + port,
     GAME_TRACKER_DATA_DIR: directory,
     GAME_TRACKER_ENV_FILE: path.join(directory, 'absent.env'),
     GAME_TRACKER_ASSET_DIR: root
@@ -141,4 +142,21 @@ test('Premier lancement du pont avec une bibliothèque vide et sans identifiants
   }
   const config = await (await fetch(base + '/app-config.json')).json();
   assert.ok(config.sections.some(section => section.id === 'orbit-play' && section.active));
+  for (const asset of ['library-mosaic.js', 'library-mosaic.css', 'library-panel.css', 'statistics-hub.css', 'statistics-hub.js', 'themes/statistics-data.js']) {
+    assert.equal((await fetch(base + '/' + asset)).status, 200);
+  }
+  await t.test('La sauvegarde des favoris conserve les applications personnalisées', async () => {
+    const save = async (games, favorites) => {
+      const result = await fetch(base + '/api/state', {
+        method: 'PUT', headers: {'Content-Type':'application/json', 'x-orbit-token':env.ORBIT_BRIDGE_TOKEN}, body: JSON.stringify({games, favorites})
+      });
+      assert.equal(result.status, 200);
+      return (await fetch(base + '/api/state')).json();
+    };
+    const game = {n:'Exemple test',s:2,c:0,m:5};
+    await save([{...game, kind:'app'}], []);
+    const updated = await save([game], ['exemple test']);
+    assert.equal(updated.games[0].kind, 'app');
+    assert.equal(updated.games[0].m, 5);
+  });
 });

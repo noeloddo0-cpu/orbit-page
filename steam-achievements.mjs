@@ -291,9 +291,58 @@ export function getSteamAchievementSummary(appId, options = {}) {
     unlocked: full.unlocked,
     percent: full.percent,
     synced: full.synced,
-    next: next ? { title: next.title, description: next.description, icon: next.iconGray || next.icon } : null,
+    next: next?.hidden ? { title: 'Trophée masqué', description: '', icon: '/themes/orbit-play/assets/trophies/hidden.png' } : next ? { title: next.title, description: next.description, icon: next.iconGray || next.icon } : null,
     unlockedThisYear: achievements.filter(item => item.unlocked && item.unlockTime >= yearStart).length,
     unlockedThisWeek: achievements.filter(item => item.unlocked && item.unlockTime >= weekStartSeconds).length,
     fetchedAt: full.fetchedAt,
   };
+}
+
+// Only the public game ID is needed for world-wide unlock rates.
+const rarityCache = new Map();
+export async function globalUnlockRates(appId) {
+  const cached = rarityCache.get(appId);
+  if (cached && cached.until > Date.now()) return cached.rates;
+  const entry = { until: Date.now() + 86400000 };
+  entry.rates = (async () => {
+    try {
+      const url = new URL('https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v2/');
+      url.searchParams.set('gameid', appId);
+      const response = await fetch(url, { signal: AbortSignal.timeout(3500) });
+      if (!response.ok) throw new Error('Steam unavailable');
+      const { achievementpercentages } = await response.json();
+      const rates = new Map();
+      for (const item of achievementpercentages.achievements) {
+        const rate = Number(item.percent);
+        if (typeof item.name === 'string' && item.percent != null && item.percent !== '' && Number.isFinite(rate) && rate >= 0 && rate <= 100) rates.set(item.name, rate);
+      }
+      return rates;
+    } catch {
+      entry.until = Date.now() + 60000;
+      return cached ? await cached.rates : new Map();
+    }
+  })();
+  rarityCache.set(appId, entry);
+  return entry.rates;
+}
+
+export function orbitTrophyRanks(result, rates) {
+  const earned = { platinum: Number(result.synced && result.total > 0 && result.unlocked === result.total), gold: 0, silver: 0, bronze: 0 };
+  let unclassified = 0;
+  const achievements = result.achievements.map(item => {
+    const globalPercent = rates.get(item.name) ?? null;
+    const tier = globalPercent === null ? null : globalPercent < 10 ? 'gold' : globalPercent < 40 ? 'silver' : 'bronze';
+    if (result.synced && item.unlocked) {
+      if (tier) earned[tier]++;
+      else unclassified++;
+    }
+    return { ...item, tier, globalPercent };
+  });
+  return { ...result, achievements, orbitTrophies: { earned, unclassified } };
+}
+
+export async function rankedSteamAchievements(appId, options) {
+  const result = getSteamAchievements(appId, options);
+  if (!result.ok || !result.total) return result;
+  return orbitTrophyRanks(result, await globalUnlockRates(result.appId));
 }

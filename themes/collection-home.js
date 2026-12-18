@@ -64,7 +64,8 @@ export function mountCollectionHome(home, title, frameClass) {
     };
     const [gameResult, filmResult] = await Promise.allSettled([read("/api/state"), read("/api/cinema")]);
     if (signal.aborted) return;
-    const state = gameResult.value, cinema = filmResult.value;
+    const raw = gameResult.value, cinema = filmResult.value;
+    const state = Array.isArray(raw?.games) ? {...raw,games:raw.games.filter(game=>game.kind!=="app")} : raw;
     const counts = [];
     if (Array.isArray(state?.games)) counts.push(includeCount(state.games.length, "jeu", "jeux"));
     if (Array.isArray(cinema?.items)) {

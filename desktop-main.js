@@ -1,11 +1,20 @@
-import { app, BrowserWindow, dialog, ipcMain, shell, safeStorage, Tray, Menu, nativeImage } from 'electron';
+import {portable,readExtras,validExtras,validCover,sharedCopies,sendCopy,receive,fingerprint} from './hub-sync.mjs';
+import {createMoments} from './desktop-moments.mjs';
+import { app, desktopCapturer, BrowserWindow, dialog, ipcMain, shell, safeStorage, Tray, Menu, globalShortcut, nativeImage, screen } from 'electron';
 import { mkdir, readFile, writeFile, copyFile, access, readdir, rename, rm, stat } from 'node:fs/promises';
-import { randomBytes } from 'node:crypto';
+import { createHash, randomBytes } from 'node:crypto';
 import net from 'node:net';
+import { execFile } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-import { checkRelease, downloadRelease, newer } from './orbit-updates.mjs';
+import { enableDesktopUpdates } from './desktop-updates.mjs';
+import { newer } from './orbit-updates.mjs';
+import { bindPlayDesktop } from './play-desktop.mjs';
+import { trophyOverlay } from './desktop-trophy-overlay.mjs';
+import { cyberpunkTrophies } from './cyberpunk-trophies.mjs';
+import { minecraftTrophies } from './minecraft-trophies.mjs';
+import { steamTrophyMonitor } from './steam-trophy-monitor.mjs';
 import { installedSteamGames } from './steam-local.mjs';
 import { createBackup, latestBackup, listBackups, preserveCorrupt, restoreFilesFromBackup, verifyBackup } from './orbit-backup.mjs';
 import { createLogger } from './orbit-log.mjs';
@@ -15,7 +24,11 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 let dataDir;
 let logger;
 let assetDir = here;
-let appPort;
+let appPort, moments, activityContext;
+ipcMain.handle('play:classic-media',async(event,action,input)=>{
+  if(!fromLibrary(event)||!moments)return null;
+  return moments.request(action,input);
+});
 let setupWindow;
 let libraryWindow;
 let tray;
@@ -23,6 +36,7 @@ let bridgeStarted = false;
 let backupTimer;
 let quitAfterFlush = false;
 let miniMode = false;
+let bigScreenOrigin = null;
 let libraryBounds = null;
 const DATA_FILES = ['library.json', 'settings.json', 'recap.json', 'cinema.json'];
 const REQUIRED_IMPORT_FILES = ['library.json', 'settings.json', 'recap.json'];
@@ -34,6 +48,8 @@ else app.on('second-instance', () => showLibrary());
 
 async function exists(file) { try { await access(file); return true; } catch { return false; } }
 async function findEditableAssets() {
+  // A development run must serve the bridge and UI from the checkout being reviewed.
+  if (!app.isPackaged) return;
   try {
     const envPath = (await readFile(path.join(dataDir, 'discord-env-path.txt'), 'utf8')).trim();
     if (!envPath) return;
@@ -113,22 +129,33 @@ async function recoverCorruptFiles() {
   }
   return restored;
 }
-function validImport(value) { return value && value.format === 'orbit-backup' && value.version === 1 && REQUIRED_IMPORT_FILES.every(name => validData(name, value[name])) && (value['cinema.json'] === undefined || validData('cinema.json', value['cinema.json'])) && Array.isArray(value.covers) && value.covers.every(file => file && typeof file.name === 'string' && path.basename(file.name) === file.name && IMAGE_EXTENSIONS.has(path.extname(file.name).toLowerCase()) && typeof file.data === 'string' && /^[A-Za-z0-9+/]*={0,2}$/.test(file.data)); }
+function validImport(value) { return value && validExtras(value) && value.format === 'orbit-backup' && value.version === 1 && REQUIRED_IMPORT_FILES.every(name => validData(name, value[name])) && (value['cinema.json'] === undefined || validData('cinema.json', value['cinema.json'])) && Array.isArray(value.covers) && value.covers.every(file => file && validCover(file.name) && path.basename(file.name) === file.name && IMAGE_EXTENSIONS.has(path.extname(file.name).toLowerCase()) && typeof file.data === 'string' && /^[A-Za-z0-9+/]*={0,2}$/.test(file.data)); }
+async function readCovers(folder){
+  const root=path.join(folder,'covers'),covers=[];
+  const files=await readdir(root,{withFileTypes:true}).catch(e=>{if(e.code==='ENOENT')return [];throw e});
+  for(const entry of files){
+    if(entry.isFile()&&validCover(entry.name)&&IMAGE_EXTENSIONS.has(path.extname(entry.name).toLowerCase()))
+      covers.push({name:entry.name,data:(await readFile(path.join(root,entry.name))).toString('base64')});
+  }
+  return covers;
+}
 async function getDataBundle() {
   const bundle = { format: 'orbit-backup', version: 1, exportedAt: new Date().toISOString(), covers: [] };
   for (const name of DATA_FILES) { const value = await readValid(path.join(dataDir, name), name); if (!value) throw new Error(`Le fichier ${name} est absent ou invalide.`); bundle[name] = value; }
   try { bundle.meta = JSON.parse(await readFile(path.join(dataDir, 'meta.json'), 'utf8')); } catch { bundle.meta = {}; }
-  try { for (const name of await readdir(path.join(dataDir, 'covers'))) if (IMAGE_EXTENSIONS.has(path.extname(name).toLowerCase())) bundle.covers.push({ name, data: (await readFile(path.join(dataDir, 'covers', name))).toString('base64') }); } catch {}
+  bundle.covers=await readCovers(dataDir);
+  bundle.extras=await readExtras(dataDir);
   return bundle;
 }
 async function writeImportBundle(bundle) {
   const stage = path.join(dataDir, '.orbit-staging-' + new Date().toISOString().replace(/[:.]/g, '-'));
   await mkdir(path.join(stage, 'covers'), { recursive: true });
   try {
+    for (const name of portable) if(bundle.extras?.[name])await atomicJson(path.join(stage,name),bundle.extras[name]);
     for (const name of DATA_FILES) if (bundle[name] !== undefined && bundle[name] !== null) await atomicJson(path.join(stage, name), bundle[name]);
     await atomicJson(path.join(stage, 'meta.json'), bundle.meta && typeof bundle.meta === 'object' && !Array.isArray(bundle.meta) ? bundle.meta : {});
     for (const file of bundle.covers) await writeFile(path.join(stage, 'covers', file.name), Buffer.from(file.data, 'base64'));
-    for (const name of DATA_FILES) {
+    for (const name of [...DATA_FILES,...portable]) {
       const source = path.join(stage, name);
       if (!(await exists(source))) continue;
       const target = path.join(dataDir, name), temp = target + '.import-tmp';
@@ -176,7 +203,8 @@ async function startBridge(config) {
   process.env.GAME_TRACKER_ASSET_DIR = assetDir;
   appPort = await findAvailablePort();
   process.env.BRIDGE_PORT = String(appPort);
-  await import(pathToFileURL(path.join(assetDir, 'bridge.js')).href);
+  const bridgeModule=await import(pathToFileURL(path.join(assetDir, 'bridge.js')).href);
+  activityContext=bridgeModule.desktopActivity;
   bridgeStarted = true;
   const endpoint = `http://127.0.0.1:${appPort}/api/state`;
   const deadline = Date.now() + 15000;
@@ -260,6 +288,11 @@ function openExternalAllowed(url) {
       return;
     }
     if (target.protocol !== 'https:') return;
+    if (target.origin === 'https://www.youtube.com' && target.pathname === '/watch' &&
+        /^[-_a-zA-Z0-9]{11}$/.test(target.searchParams.get('v') || '')) {
+      void shell.openExternal('https://www.youtube.com/watch?v=' + target.searchParams.get('v')).catch(() => {});
+      return;
+    }
     const allowed = ['github.com', 'www.themoviedb.org', 'themoviedb.org', 'store.steampowered.com', 'steamcommunity.com', 'rawg.io', 'www.igdb.com'];
     const host = target.hostname.toLowerCase();
     if (allowed.some(domain => host === domain || host.endsWith('.' + domain))) void shell.openExternal(target.href).catch(() => {});
@@ -276,10 +309,19 @@ function openLibrary({ hidden = false } = {}) {
     openExternalAllowed(url);
     return { action: 'deny' };
   });
+  libraryWindow.on('leave-full-screen', () => {
+    if (bigScreenOrigin === null) return;
+    bigScreenOrigin = null;
+    libraryWindow.webContents.send('play:big-screen-exited');
+  });
+  libraryWindow.once('closed', () => { bigScreenOrigin = null; });
   libraryWindow.webContents.on('will-navigate', (event, url) => {
     if (url.startsWith(`http://127.0.0.1:${appPort}/`)) return;
     event.preventDefault();
     openExternalAllowed(url);
+  });
+  libraryWindow.on('app-command', (event, command) => {
+    if (command === 'browser-backward') { event.preventDefault(); libraryWindow.webContents.send('play:back'); }
   });
   libraryWindow.loadURL(`http://127.0.0.1:${appPort}/`);
   libraryWindow.once('ready-to-show', () => { if (!hidden && libraryWindow && !libraryWindow.isDestroyed()) libraryWindow.show(); });
@@ -359,6 +401,79 @@ ipcMain.handle('data:load-library', async () => {
   let recap = {}; try { recap = JSON.parse(await readFile(path.join(dataDir, 'recap.json'), 'utf8')); } catch {}
   return { ...library, recap };
 });
+let syncBusy=false, syncIssue='';
+const syncPath=()=>path.join(dataDir,'sync-device.json');
+async function syncConfig(){
+  try{return JSON.parse(await readFile(syncPath(),'utf8'))}
+  catch(error){if(error.code!=='ENOENT')throw error;return {}}
+}
+async function runSync(action,input={}){
+  if(syncBusy)return {ok:false,message:'Transfert en cours.'};
+  syncBusy=true;
+  try{
+    let config=await syncConfig();
+    if(action==='disable'){
+      await atomicJson(syncPath(),{device:config.device});syncIssue='';
+      return {ok:true};
+    }
+    if(action==='setup'){
+      if(!safeStorage.isEncryptionAvailable())return {ok:false,message:'Protection Windows indisponible.'};
+      if(typeof input.password!=='string'||input.password.length<12||input.password.length>256)
+        return {ok:false,message:'Choisis une phrase de 12 caractères minimum.'};
+      const chosen=await dialog.showOpenDialog(libraryWindow,{title:'Dossier partagé entre tes PC',properties:['openDirectory','createDirectory']});
+      if(chosen.canceled)return {canceled:true};
+      const folder=path.resolve(chosen.filePaths[0]);
+      const relative=path.relative(dataDir,folder);
+      if(!relative||(!relative.startsWith('..')&&!path.isAbsolute(relative)))return {ok:false,message:'Choisis un dossier hors des données Orbit.'};
+      const copies=await sharedCopies(folder,config.device);
+      if(copies.length)await receive(folder,copies[0].name,input.password);
+      const answer=await dialog.showMessageBox(libraryWindow,{type:'question',title:'Synchronisation entre PC',buttons:['Annuler','Activer'],defaultId:0,cancelId:0,
+        message:'Autoriser une copie chiffrée automatique dans ce dossier ?',detail:folder+'\nChaque PC conserve sa propre copie. Le chargement sur un autre PC reste manuel.'});
+      if(answer.response!==1)return {canceled:true};
+      config={folder,device:config.device||randomBytes(8).toString('hex'),password:safeStorage.encryptString(input.password).toString('base64')};
+      await atomicJson(syncPath(),config);
+      action='send';
+    }
+    if(!config.folder)return {ok:true,enabled:false};
+    const {folder,device}=config;
+    if(action==='status'){
+      const copies=await sharedCopies(folder,device).catch(()=>null);
+      return {ok:true,enabled:true,folder,copies:copies||[],issue:copies?syncIssue:'Dossier inaccessible.',at:config.at};
+    }
+    const password=safeStorage.decryptString(Buffer.from(config.password,'base64'));
+    if(action==='send'||action==='auto'){
+      const fingerprintNow=await fingerprint(dataDir);
+      if(action==='auto'&&((config.hash===fingerprintNow&&await exists(path.join(folder,'Orbit-'+device+'.orbit')))||activityContext?.()?.session))return {ok:true};
+      const bundle=await getDataBundle();
+      if(!validImport(bundle)||fingerprintNow!==await fingerprint(dataDir))throw Error('changed');
+      await sendCopy(folder,device,password,bundle);
+      await atomicJson(syncPath(),{...config,hash:fingerprintNow,at:Date.now()});syncIssue='';
+      return {ok:true,message:'Copie chiffrée enregistrée.'};
+    }
+    if(action==='pull'){
+      if(activityContext?.()?.session)return {ok:false,message:'Termine ta session avant de restaurer.'};
+      const bundle=await receive(folder,input.name,password);
+      if(!validImport(bundle)||!bundle['cinema.json'])throw Error('invalid');
+      const answer=await dialog.showMessageBox(libraryWindow,{type:'warning',buttons:['Annuler','Restaurer et redémarrer'],defaultId:0,cancelId:0,
+        title:'Réception depuis un autre PC',message:'Remplacer la collection locale par cette copie ?',detail:
+          new Date(bundle.exportedAt).toLocaleString('fr-FR')+' · '+bundle['library.json'].games.length+' jeux · '+bundle['cinema.json'].items.length+' films et séries. Une sauvegarde de sécurité sera créée avant le remplacement.'});
+      if(answer.response!==1)return {canceled:true};
+      if(activityContext?.()?.session)return {ok:false,message:'Session active.'};
+      const backup=await backupData(true,'before-sync');
+      if(!backup?.verified)throw Error('backup');
+      try{await writeImportBundle(bundle)}
+      catch(error){await restoreFilesFromBackup(backup.directory,dataDir);throw error}
+      app.relaunch();app.exit(0);return {ok:true};
+    }
+    return {ok:false};
+  }catch(error){
+    syncIssue=error.message==='changed'?'Données modifiées pendant la copie. Réessaie.':
+      'Transfert impossible. Vérifie le dossier partagé, la phrase secrète et l’intégrité de la copie.';
+    return {ok:false,message:syncIssue};
+  }finally{syncBusy=false}
+}
+ipcMain.handle('data:sync',(event,action,input)=>fromLibrary(event)?runSync(action,input):{ok:false});
+
 ipcMain.handle('data:export', async () => {
   try {
     const result = await dialog.showSaveDialog(libraryWindow, { title: 'Exporter les données Orbit', defaultPath: `Orbit-sauvegarde-${new Date().toISOString().slice(0,10)}.json`, filters: [{ name: 'Sauvegarde Orbit', extensions: ['json'] }] });
@@ -374,6 +489,7 @@ ipcMain.handle('data:import', async () => {
     const answer = await dialog.showMessageBox(libraryWindow, { type: 'warning', buttons: ['Annuler', 'Importer'], defaultId: 0, cancelId: 0, title: 'Remplacer les données ?', message: 'L’import va remplacer les jeux, les réglages et le récapitulatif actuels.', detail: 'Une sauvegarde de l’état actuel sera créée avant l’import. En cas d’échec, Orbit restaure automatiquement cette sauvegarde.' });
     if (answer.response !== 1) return { ok: false, canceled: true };
     const backup = await backupData(true, 'before-import');
+    if(!backup?.verified)throw Error('La copie de sécurité n’a pas pu être vérifiée.');
     try { await writeImportBundle(bundle); }
     catch (error) {
       if (backup?.directory) await restoreFilesFromBackup(backup.directory, dataDir);
@@ -382,9 +498,11 @@ ipcMain.handle('data:import', async () => {
     app.relaunch(); app.exit(0); return { ok: true, restarting: true };
   } catch (error) { logger?.error('Import impossible', { error }); return { ok: false, message: `Import impossible : ${error.message}` }; }
 });
-ipcMain.handle('data:restore', async () => {
+ipcMain.handle('data:restore', async (event,name) => {
+  if(!fromLibrary(event)||activityContext?.()?.session)return {ok:false,message:'Termine ta session avant de restaurer.'};
   const backupRoot = path.join(dataDir, 'backups');
-  const result = await dialog.showOpenDialog(libraryWindow, { title: 'Choisir un dossier de sauvegarde', defaultPath: backupRoot, properties: ['openDirectory'] });
+  if(name&&!(await listBackups(backupRoot)).some(x=>x.name===name))return {ok:false,message:'Sauvegarde introuvable.'};
+  const result = name?{filePaths:[path.join(backupRoot,name)]}:await dialog.showOpenDialog(libraryWindow, { title: 'Choisir un dossier de sauvegarde', defaultPath: backupRoot, properties: ['openDirectory'] });
   if (result.canceled || !result.filePaths[0]) return { ok: false, canceled: true };
   const chosen = path.resolve(result.filePaths[0]), root = path.resolve(backupRoot) + path.sep;
   if (!chosen.startsWith(root)) return { ok: false, message: 'Choisis un dossier situé dans les sauvegardes Orbit.' };
@@ -399,8 +517,10 @@ ipcMain.handle('data:restore', async () => {
     if (!verification.ok && !verification.legacy) return { ok: false, message: 'Cette sauvegarde est corrompue ou incomplète. Elle ne sera pas restaurée.', detail };
     const answer = await dialog.showMessageBox(libraryWindow, { type: 'warning', buttons: ['Annuler', 'Restaurer'], defaultId: 0, cancelId: 0, title: 'Restaurer cette sauvegarde ?', message: 'Les données actuelles seront remplacées. Une sauvegarde de l’état actuel sera créée avant la restauration.', detail });
     if (answer.response !== 1) return { ok: false, canceled: true };
-    const bundle={...docs,meta:{}};try{bundle.meta=JSON.parse(await readFile(path.join(chosen,'meta.json'),'utf8'));}catch{};bundle.covers=[];try{for(const name of await readdir(path.join(chosen,'covers')))if(IMAGE_EXTENSIONS.has(path.extname(name).toLowerCase()))bundle.covers.push({name,data:(await readFile(path.join(chosen,'covers',name))).toString('base64')});}catch{}
+    const bundle={...docs,extras:await readExtras(chosen),meta:{}};try{bundle.meta=JSON.parse(await readFile(path.join(chosen,'meta.json'),'utf8'));}catch{};bundle.covers=await readCovers(chosen);
+    if(verification.ok&&bundle.covers.length!==manifest.covers)throw Error('Le nombre de jaquettes ne correspond pas au manifeste.');
     const backup = await backupData(true, 'before-restore');
+    if(!backup?.verified)throw Error('La copie de sécurité n’a pas pu être vérifiée.');
     try { await writeImportBundle(bundle); }
     catch (error) {
       if (backup?.directory) await restoreFilesFromBackup(backup.directory, dataDir);
@@ -413,34 +533,119 @@ function fromLibrary(event) {
   return !!libraryWindow && event.sender === libraryWindow.webContents && event.senderFrame === event.sender.mainFrame &&
     event.senderFrame.url.split('?')[0].split('#')[0] === 'http://127.0.0.1:'+appPort+'/';
 }
+let trophies, minecraft, cyberpunk, trophyTimer;
+const trophyListWrites = new Map();
+ipcMain.handle('play:trophy-list', async (event, key, rows) => {
+  if (!fromLibrary(event) || typeof key !== 'string' || key.length > 512) return null;
+  const folder = path.join(dataDir, 'personal-trophies');
+  const file = path.join(folder, createHash('sha256').update(key).digest('hex') + '.json');
+  if (rows === undefined) {
+    await trophyListWrites.get(file);
+    try { return JSON.parse(await readFile(file, 'utf8')); }
+    catch (error) { return error.code === 'ENOENT' ? [] : null; }
+  }
+  if (!Array.isArray(rows) || rows.length > 500 || JSON.stringify(rows).length > 400000) return false;
+  const write = (trophyListWrites.get(file) || Promise.resolve()).then(async () => {
+    try {
+      await mkdir(folder, { recursive: true });
+      await writeFile(file + '.tmp', JSON.stringify(rows), 'utf8');
+      await rename(file + '.tmp', file);
+      return true;
+    } catch { return false; }
+  });
+  trophyListWrites.set(file, write);
+  const success = await write;
+  if (trophyListWrites.get(file) === write) trophyListWrites.delete(file);
+  return success;
+});
+ipcMain.handle('play:trophy-notice', (event, detail) => fromLibrary(event) && trophies.enqueue(detail));
+ipcMain.handle('play:cyberpunk-trophies', event => fromLibrary(event) && cyberpunk.status());
+ipcMain.handle('play:minecraft-trophies', (event, key, action) => fromLibrary(event) && minecraft.configure(key, action));
+ipcMain.handle('play:trophy-sound', (event, enabled) => fromLibrary(event) && trophies.sound(enabled));
 ipcMain.handle('play:launch-steam', async (event, id) => {
   if (!fromLibrary(event) || !Number.isSafeInteger(id) || id<=0 || !installedSteamGames().some(g=>g.appId===id)) return {ok:false};
   try { await shell.openExternal('steam://run/'+id); return {ok:true}; } catch { return {ok:false}; }
 });
+let batteryRead, batteryAt=0;
+ipcMain.handle('play:controller-batteries', event=>{
+  if(!fromLibrary(event)||process.platform!=='win32')return [];
+  if(batteryRead && Date.now()-batteryAt<30000)return batteryRead;
+  batteryAt=Date.now();
+  const script=`$pads=[Windows.Gaming.Input.Gamepad,Windows.Gaming.Input,ContentType=WindowsRuntime]::Gamepads
+    $result=@(foreach($pad in $pads){
+      $battery=$pad.TryGetBatteryReport()
+      $percent=if($battery.FullChargeCapacityInMilliwattHours -gt 0 -and $null -ne $battery.RemainingCapacityInMilliwattHours){[math]::Round(100*$battery.RemainingCapacityInMilliwattHours/$battery.FullChargeCapacityInMilliwattHours)}
+      [pscustomobject]@{percent=$percent;status=[string]$battery.Status}
+    })
+    ConvertTo-Json -Compress -InputObject $result`;
+  batteryRead=new Promise(resolve=>execFile('powershell.exe',['-NoProfile','-NonInteractive','-Command',script],
+    {windowsHide:true,timeout:7000},(error,out)=>{try{const rows=JSON.parse(out);resolve(!error&&Array.isArray(rows)?rows:[]);}catch{resolve([]);}}));
+  return batteryRead;
+});
 ipcMain.handle('orbit:mini-get', event => fromLibrary(event) ? miniMode : false);
+ipcMain.handle('play:game-ambience', async (event,id,action='read') => {
+  if(!fromLibrary(event)||typeof id!=='string'||!id||id.length>180)return null;
+  const dir=path.join(dataDir,'big-screen-sounds','games');
+  const file=path.join(dir,createHash('sha256').update(id).digest('hex')+'.audio');
+  if(action==='remove'){await rm(file,{force:true});return true;}
+  if(action==='choose'){
+    const choice=await dialog.showOpenDialog(libraryWindow,{title:'Musique du jeu',properties:['openFile'],filters:[{name:'Audio',extensions:['mp3','ogg','wav','m4a']}]});
+    if(choice.canceled)return false;
+    const selected=choice.filePaths[0];
+    if((await stat(selected)).size>12*1024*1024)throw Error('Choisis un extrait de moins de 12 Mo.');
+    await mkdir(dir,{recursive:true});
+    const tmp=file+'.'+randomBytes(8).toString('hex')+'.tmp';
+    await copyFile(selected,tmp);await rename(tmp,file);return true;
+  }
+  if(action!=='read')return null;
+  try{if((await stat(file)).size<=12*1024*1024)return new Uint8Array(await readFile(file));}catch{}
+  return null;
+});
+ipcMain.handle('play:console-sounds', async event => {
+  if (!fromLibrary(event)) return null;
+  const folder = path.join(dataDir, 'big-screen-sounds', 'PS5_Sounds-v1.1');
+  const files = {move:'navigation', accept:'default_activation', back:'out_of_game_detail',
+    center:'side_menu_fly_in', dismiss:'side_menu_fly_out', launch:'launch_game', edge:'bumper_end'};
+  try {
+    const entries = await Promise.all(Object.entries(files).map(async ([cue, file]) => {
+      const bytes = await readFile(path.join(folder, 'deck_ui_' + file + '.wav'));
+      if (bytes.length > 1024 * 1024 || bytes.toString('ascii',0,4) !== 'RIFF' || bytes.toString('ascii',8,12) !== 'WAVE') throw Error('Invalid audio');
+      return [cue, new Uint8Array(bytes)];
+    }));
+    return Object.fromEntries(entries);
+  } catch { return null; }
+});
+ipcMain.handle('play:console-ambience', async event => {
+  if(!fromLibrary(event))return null;
+  try{
+    const file=path.join(dataDir,'big-screen-sounds','PlayStation 5 Home Menu-v1.0','menu_music.mp3');
+    if((await stat(file)).size>8*1024*1024)return null;
+    return new Uint8Array(await readFile(file));
+  }catch{return null;}
+});
+ipcMain.handle('play:big-screen', (event, enable) => {
+  if (!fromLibrary(event) || typeof enable !== 'boolean') return false;
+  if (enable && bigScreenOrigin === null) {
+    bigScreenOrigin = libraryWindow.isFullScreen();
+    if (!bigScreenOrigin) libraryWindow.setFullScreen(true);
+  } else if (!enable && bigScreenOrigin !== null) {
+    const wasFullScreen = bigScreenOrigin;
+    bigScreenOrigin = null;
+    libraryWindow.setFullScreen(wasFullScreen);
+  }
+  return true;
+});
 ipcMain.handle('orbit:mini-set', (event, on) => fromLibrary(event) ? setMiniMode(on) : miniMode);
 ipcMain.handle('orbit:mini-toggle', event => fromLibrary(event) ? setMiniMode(!miniMode) : miniMode);
-let updateBusy = false;
-ipcMain.handle('orbit:update', async (event, installVersion) => {
-  if (!fromLibrary(event) || updateBusy) return {message:'Action indisponible.'};
-  updateBusy = true;
-  try {
-    const release = await checkRelease(app.getVersion());
-    if (!release.version || installVersion !== release.version) return {message:release.message, version:release.version};
-    const prompt = await dialog.showMessageBox(libraryWindow, {type:'question',buttons:['Installer et quitter','Annuler'],defaultId:1,cancelId:1,message:'Installer Orbit '+release.version+' ?',detail:'Orbit va enregistrer ta bibliothèque et fermer pour appliquer la mise à jour.'});
-    if (prompt.response !== 0) return {message:'Installation annulée.',version:release.version};
-    const target = await downloadRelease(release);
-    await libraryWindow.webContents.executeJavaScript('window.__orbitFlush?.()');
-    const flush = await fetch('http://127.0.0.1:'+appPort+'/api/flush',{method:'POST',headers:{'X-Orbit-Token':process.env.ORBIT_BRIDGE_TOKEN||''}});
-    if (!flush.ok) throw Error('Enregistrement de la session impossible.');
-    await backupData(true, 'before-update');
-    const error = await shell.openPath(target);
-    if (error) throw Error('Impossible d’ouvrir l’installateur.');
-    app.quit();
-    return {message:'Installation en cours.'};
-  } catch (err) { return {message:err.message || 'Vérification impossible.'}; }
-  finally { updateBusy=false; }
-});
+async function prepareUpdate() {
+  await libraryWindow.webContents.executeJavaScript('window.__orbitPrepareUpdate()');
+  const flush=await fetch('http://127.0.0.1:'+appPort+'/api/flush',{
+    method:'POST',headers:{'X-Orbit-Token':process.env.ORBIT_BRIDGE_TOKEN||''},signal:AbortSignal.timeout(15000)
+  });
+  if(!flush.ok)throw Error('La session n’a pas pu être enregistrée.');
+  const backup=await backupData(true,'before-update');
+  if(!backup?.verified)throw Error('La sauvegarde n’a pas pu être vérifiée.');
+}
 
 ipcMain.handle('data:open-folder', async () => { const folder = path.join(dataDir, 'backups'); await mkdir(folder, { recursive: true }); const message = await shell.openPath(folder); return message ? { ok: false, message } : { ok: true }; });
 ipcMain.handle('data:backup-now', async () => {
@@ -467,11 +672,43 @@ ipcMain.handle('data:list-backups', async () => {
 app.whenReady().then(async () => {
   if (!hasSingleInstanceLock) return;
   dataDir = app.getPath('userData');
+  if (process.platform === 'win32') app.setAppUserModelId('fr.noelo.orbit');
+  bindPlayDesktop({app, ipcMain, globalShortcut, shell, dataDir, fromLibrary, showLibrary, getWindow:()=>libraryWindow, here});
   logger = createLogger({ dir: dataDir, component: 'desktop' });
   process.on('uncaughtException', error => logger?.error('Exception non gérée', { error }));
   process.on('unhandledRejection', error => logger?.error('Rejet non géré', { error }));
   logger.info('Démarrage Orbit', { version: app.getVersion(), packaged: app.isPackaged });
+  enableDesktopUpdates({app,ipcMain,dialog,dataDir,getWindow:()=>libraryWindow,fromLibrary,prepare:prepareUpdate,
+    quit:()=>{quitAfterFlush=true;app.quit();}});
   await findEditableAssets();
+  moments=createMoments({dataDir,desktopCapturer,nativeImage,shell,
+    context:()=>({...activityContext?.(),classic:bigScreenOrigin===null && !!libraryWindow && !libraryWindow.isDestroyed()}),
+    chooseAudio:async()=>{
+      const selection=await dialog.showOpenDialog(libraryWindow,{title:'Ambiance du jeu',properties:['openFile'],filters:[{name:'Audio',extensions:['mp3','ogg','wav','m4a','flac']}]});
+      return selection.canceled?null:selection.filePaths[0];
+    }
+  });
+  const overlay = trophyOverlay({ BrowserWindow, screen, dataDir, assetDir });
+  const capture=detail=>{void moments.capture(detail).catch(()=>logger?.warn('Capture du trophée indisponible'))};
+  trophies={...overlay,enqueue(detail){
+    capture(detail);
+    return overlay.enqueue(detail);
+  }};
+  const pollTrophies = steamTrophyMonitor({ dataDir, onEarned:capture, notify: detail => overlay.enqueue(detail) });
+  void pollTrophies();
+  minecraft = minecraftTrophies({ dataDir, notify: detail => trophies.enqueue(detail), choose: async () => {
+    const result = await dialog.showOpenDialog(libraryWindow, { title: 'Choisis ton joueur dans le dossier advancements du monde',
+      defaultPath: path.join(app.getPath('appData'), '.minecraft', 'saves'), properties: ['openFile'],
+      filters: [{ name: 'Progrès Minecraft Java', extensions: ['json'] }] });
+    return result.filePaths[0];
+  } });
+  const pollMinecraft = () => minecraft.poll().catch(error => logger?.warn('Suivi Minecraft', { error }));
+  cyberpunk = cyberpunkTrophies({ dataDir, saves: path.join(app.getPath('home'), 'Saved Games', 'CD Projekt Red', 'Cyberpunk 2077'),
+    notify: detail => { if (!pollTrophies.tracks(1091500)) trophies.enqueue(detail); } });
+  const pollCyberpunk = () => cyberpunk.poll().catch(error => logger?.warn('Suivi Cyberpunk', { error }));
+  void pollCyberpunk();
+  void pollMinecraft();
+  trophyTimer = setInterval(() => { void pollTrophies(); void pollMinecraft(); void pollCyberpunk(); }, 4000);
   await seedData();
   const restored = await recoverCorruptFiles();
   await prepareDataFiles();
@@ -480,6 +717,7 @@ app.whenReady().then(async () => {
   if (invalid.length) { dialog.showErrorBox('Données à protéger', `Orbit n’a pas trouvé de sauvegarde valide pour : ${invalid.join(', ')}. Le fichier abîmé est conservé. Rien ne sera écrasé. Contacte-moi avant de relancer l’app.`); app.quit(); return; }
   await backupData(true, 'automatic');
   backupTimer = setInterval(() => backupData(true, 'automatic').catch(() => {}), 24 * 60 * 60 * 1000);
+  setInterval(()=>void runSync('auto'),15*60*1000).unref();
   await initSecrets({ dataDir, safeStorage, logger });
   let secretsMigration = { migrated: [] };
   try { secretsMigration = await migrateSecrets({ configPath: path.join(dataDir, 'config.json'), tmdbKeyPath: path.join(dataDir, 'tmdb-api-key.txt') }); }
@@ -502,6 +740,7 @@ app.whenReady().then(async () => {
 });
 app.on('activate', () => { if (libraryWindow) showLibrary(); else if (appPort) openLibrary(); });
 app.on('before-quit', event => {
+  clearInterval(trophyTimer);
   clearInterval(backupTimer);
   if (quitAfterFlush || !appPort) return;
   event.preventDefault(); quitAfterFlush = true;

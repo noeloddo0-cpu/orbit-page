@@ -20,6 +20,6 @@ export function mountCoopFilter({panel, render}) {
     render();
   }
   select.onchange=()=>refresh(true);
-  return {matches(details){if(!select.value)return true;return !!entries[details.installedId||details.steamAppId]?.[select.value];},
+  return {get value(){return select.value;}, set(value){select.value=value||"";return refresh(true);},matches(details){if(!select.value)return true;return !!entries[details.installedId||details.steamAppId]?.[select.value];},
     reset(){select.value="";seq++;clearTimeout(timer);note.textContent="";}};
 }

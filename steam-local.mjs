@@ -20,7 +20,7 @@ export function steamRoots() {
 }
 export function installedSteamGames(roots=steamRoots()) {
   const libraries=new Set(roots);for(const root of roots){const text=read(path.join(root,'steamapps','libraryfolders.vdf'));for(const m of text.matchAll(/"path"\s+"((?:\\.|[^"\\])*)"/g))libraries.add(m[1].replace(/\\\\/g,'\\'));}
-  const games=new Map();for(const dir of libraries)for(const entry of entries(path.join(dir,'steamapps'))){if(!/^appmanifest_\d+\.acf$/i.test(entry.name))continue;const text=read(path.join(dir,'steamapps',entry.name)),id=Number(value(text,'appid')),name=value(text,'name'),install=value(text,'installdir');if(!id||!name||!install||!fs.existsSync(path.join(dir,'steamapps','common',install)))continue;if(id===228980||/^Steamworks|^Steam Linux Runtime|^Proton\b/i.test(name))continue;games.set(id,{appId:id,name});}return [...games.values()];
+  const games=new Map();for(const dir of libraries)for(const entry of entries(path.join(dir,'steamapps'))){if(!/^appmanifest_\d+\.acf$/i.test(entry.name))continue;const text=read(path.join(dir,'steamapps',entry.name)),id=Number(value(text,'appid')),name=value(text,'name'),install=value(text,'installdir');if(!id||!name||!install||!fs.existsSync(path.join(dir,'steamapps','common',install)))continue;if(id===228980||/^Steamworks|^Steam Linux Runtime|^Proton\b/i.test(name))continue;games.set(id,{appId:id,name,sizeBytes:Number(value(text,"SizeOnDisk"))||null});}return [...games.values()];
 }
 export function localPortrait(appId,roots=steamRoots()) {
   if(!/^\d+$/.test(String(appId)))return null;

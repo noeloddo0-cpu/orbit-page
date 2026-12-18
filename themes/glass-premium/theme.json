@@ -1,0 +1,83 @@
+{
+  "id": "glass-premium",
+  "name": "Liquid Glass Premium",
+  "description": "Verre optique réglable · Clear, Dark et Tinted",
+  "tokens": {
+    "--bg": "#151519",
+    "--surface": "#29292d",
+    "--surface-2": "#343439",
+    "--fg": "#f5f5f7",
+    "--muted": "#c3c3c9",
+    "--accent": "#eeeef2",
+    "--line": "rgb(255 255 255 / .18)",
+    "--glass": "rgb(20 20 24 / .32)",
+    "--radius-card": "22px",
+    "--radius-panel": "22px",
+    "--radius-control": "10px",
+    "--shadow-card": "0 8px 24px rgb(0 0 0 / .18)",
+    "--shadow-panel": "0 8px 24px rgb(0 0 0 / .18)",
+    "--theme-blur": "blur(14px)",
+    "--theme-glow": "none",
+    "--space-unit": "8px",
+    "--font-family": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    "--font-weight": "500",
+    "--title-size": "clamp(38px,6vw,64px)",
+    "--tile-scale": "1.035",
+    "--focus-ring": "0 0 0 2px #f5f5f7"
+  },
+  "animations": {
+    "introStyle": "glass",
+    "introDurationMs": 1600,
+    "screenDurationMs": 250,
+    "hoverDurationMs": 160,
+    "hoverScale": 1.035,
+    "focusScale": 1.025,
+    "easing": "cubic-bezier(.2,.9,.25,1.18)",
+    "stepped": false
+  },
+  "sounds": {
+    "intro": {
+      "wave": "sine",
+      "startHz": 150,
+      "endHz": 620,
+      "durationMs": 700,
+      "gain": 0.15
+    },
+    "click": {
+      "wave": "sine",
+      "startHz": 680,
+      "endHz": 920,
+      "durationMs": 95,
+      "gain": 0.09
+    },
+    "open": {
+      "wave": "triangle",
+      "startHz": 260,
+      "endHz": 780,
+      "durationMs": 210,
+      "gain": 0.13
+    },
+    "back": {
+      "wave": "sine",
+      "startHz": 520,
+      "endHz": 190,
+      "durationMs": 180,
+      "gain": 0.12
+    }
+  },
+  "typography": {
+    "family": "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    "weight": 500,
+    "titleSize": "clamp(38px,6vw,64px)",
+    "bodySize": "15px"
+  },
+  "effects": {
+    "backdropFilter": "blur(14px) saturate(1.6)",
+    "grain": false,
+    "grainOpacity": 0,
+    "scanlines": false,
+    "reflections": true,
+    "blurOnLowPower": true,
+    "contrast": "dark"
+  }
+}

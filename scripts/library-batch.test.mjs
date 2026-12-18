@@ -47,8 +47,7 @@ test('l’interface P1-02 expose la sélection, les actions et les vues', async 
     'filter-summary',
     'active-filters',
     'results-count',
-    'library-live',
-    'type'
+    'library-live'
   ]) {
     assert.match(html, new RegExp(`id="${id}"`), `élément ${id} manquant`);
   }
@@ -146,6 +145,7 @@ test(
         BRIDGE_PORT: String(port),
         GAME_TRACKER_DATA_DIR: dataDir,
         GAME_TRACKER_ASSET_DIR: root,
+        ORBIT_DISABLE_AUTO_ENRICHMENT: '1',
         ORBIT_BRIDGE_TOKEN: token,
         ORBIT_LOG_CONSOLE: '0'
       },
@@ -313,6 +313,7 @@ test('les filtres et vues sauvegardées sont validés et rechargés', async (t) 
       BRIDGE_PORT: String(port),
       GAME_TRACKER_DATA_DIR: dataDir,
       GAME_TRACKER_ASSET_DIR: root,
+      ORBIT_DISABLE_AUTO_ENRICHMENT: '1',
       ORBIT_BRIDGE_TOKEN: token,
       ORBIT_LOG_CONSOLE: '0'
     },
@@ -331,6 +332,7 @@ test('les filtres et vues sauvegardées sont validés et rechargés', async (t) 
     method: 'PUT',
     headers,
     body: JSON.stringify({
+      classicLibrary: true,
       libraryFilters: { q: '  zelda  ', s: 3, c: '2', o: 'recent', fav: true, type: 'all' },
       libraryViews: [
         {
@@ -349,11 +351,19 @@ test('les filtres et vues sauvegardées sont validés et rechargés', async (t) 
   assert.equal(settings.libraryViews.length, 1);
   assert.equal(settings.libraryViews[0].id, 'vue-test');
   assert.equal(settings.libraryViews[0].name, 'En cours PC');
+  assert.equal(settings.classicLibrary, true);
+  // A palette update must not reset the layout. Ignore non-boolean layout values.
+  const changed = await fetch(base + '/api/preferences', {
+    method: 'PUT', headers, body: JSON.stringify({ theme: 'papier', classicLibrary: 'false' })
+  });
+  assert.equal(changed.status, 200);
   assert.deepEqual(settings.libraryViews[0].filter, { q: 'portal', s: 0, c: '', o: 'temps', fav: false, type: 'apps' });
 
   const page = await (await fetch(base + '/')).text();
   assert.match(page, /window\.__ORBIT_PREFERENCES=/);
   assert.match(page, /"libraryViews":/);
+  assert.match(page, /"classicLibrary":true/);
+  assert.match(page, /"theme":"papier"/);
   assert.match(page, /"libraryFilters":/);
   assert.match(page, /En cours PC/);
   assert.match(page, /"type":"apps"/);

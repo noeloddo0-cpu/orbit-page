@@ -1,6 +1,6 @@
 // Shells Orbit, chargés uniquement lorsqu'ils sont enregistrés ici.
+import premium from "./glass-premium/shell.js";
 import appleTV from "./apple-tv/shell.js";
-import liquidGlass from "./liquid-glass/shell.js";
 import appleTV3D from "./apple-tv-3d/shell.js";
 import studio from "./studio/shell.js";
 import papier from "./papier/shell.js";
@@ -11,19 +11,18 @@ import galerie from "./galerie/shell.js";
 import galerieSombre from "./galerie-sombre/shell.js";
 import sillage from "./sillage/shell.js";
 import oled from "./oled/shell.js";
-import ultimaTransparent from "./ultima-transparent/shell.js";
 import { mountCollectionHome } from "./collection-home.js";
 
 const collectionTitles = {
   "apple-tv": "Vos espaces", "apple-tv-3d": "Vos espaces",
-  "liquid-glass": "Ma collection", studio: "Mon studio",
+  studio: "Mon studio",
   papier: "Le sommaire", "papier-sombre": "Le sommaire",
   "steam-library": "Ma bibliothèque", sillage: "Ma collection"
 };
 
 export const shells = Object.freeze({
   "apple-tv": appleTV,
-  "liquid-glass": liquidGlass,
+  "glass-premium": premium,
   "apple-tv-3d": appleTV3D,
   studio,
   papier,
@@ -34,7 +33,6 @@ export const shells = Object.freeze({
   "galerie-sombre": galerieSombre,
   sillage,
   oled,
-  "ultima-transparent": ultimaTransparent
 });
 export function getShell(id = "apple-tv") { return shells[id] || appleTV; }
 export function mountShell(id, context) {

@@ -3,7 +3,7 @@ import { copyFile, link, mkdir, readFile, readdir, rename, rm, stat, writeFile }
 import path from 'node:path';
 
 export const BACKUP_DATA_FILES = ['library.json', 'settings.json', 'recap.json', 'cinema.json'];
-export const BACKUP_OPTIONAL_FILES = ['meta.json', 'psn-reference.json'];
+export const BACKUP_OPTIONAL_FILES = ['meta.json', 'psn-reference.json', 'desktop-preferences.json', 'psn-trophies.json', 'steam-trophy-history.json'];
 const IMAGE_EXTENSIONS = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 const STAMP = /^\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z$/;
 
@@ -220,7 +220,9 @@ export async function createBackup({
       await record('covers/' + name);
       covers += 1;
     }
-  } catch {}
+  } catch (error) {
+    if (error.code !== 'ENOENT' || (await exists(coversSource))) throw error;
+  }
 
   const library = await readJson(path.join(destination, 'library.json'));
   const cinema = await readJson(path.join(destination, 'cinema.json'));

@@ -36,6 +36,14 @@ La copie de référence est **`Orbit-GitHub`**. Toutes les modifications, les te
 - `THIRD_PARTY.md`, `THIRD-PARTY-NOTICES.md`, `icon.svg`.
 - Aucun fichier de données personnel : ni `library.json`, ni `cinema.json`, ni `meta.json`, ni `covers/`, ni `backups/`, ni `.env`, ni `config.json`, ni `tmdb-api-key.txt`, ni `secrets.json`.
 
+## Mises à jour depuis Orbit
+
+À partir de la version 1.0.41, Orbit installé sur Windows vérifie la dernière release stable du dépôt officiel au démarrage, puis toutes les quatre heures. Le fichier attendu est `Orbit-Setup-X.Y.Z.exe` sous le tag `vX.Y.Z`. Le téléchargement est vérifié avec le SHA-256 fourni par GitHub. Une release en brouillon reste invisible pour l’application.
+
+Pour les versions développées sur ce PC, `npm run dist:installer` écrit aussi `dist/orbit-update.json` après la construction. Dans **Réglages → Mises à jour → Source des mises à jour**, choisir une fois le dossier `dist` de cette copie de travail. Orbit vérifie alors ce dossier toutes les minutes. Incrémenter la version pour chaque livraison. **Utiliser GitHub** réactive le canal public.
+
+Le bouton **Redémarrer pour mettre à jour** enregistre les données et vérifie une sauvegarde avant de démarrer la mise à jour Windows en mode silencieux. Le choix du moment du redémarrage appartient à l’utilisateur.
+
 ## Après le build
 
 1. Noter la taille de l’installateur et calculer son empreinte :

@@ -123,6 +123,7 @@ test('le centre de santé prévisualise, applique et annule sans perte', async (
       BRIDGE_PORT: String(port),
       GAME_TRACKER_DATA_DIR: dataDir,
       GAME_TRACKER_ASSET_DIR: root,
+      ORBIT_DISABLE_AUTO_ENRICHMENT: '1',
       ORBIT_BRIDGE_TOKEN: token,
       ORBIT_LOG_CONSOLE: '0'
     },

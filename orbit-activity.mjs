@@ -18,13 +18,13 @@ export function createCoopIndex(directory,write) {
     running=true; problem="";
     try {
       for(const id of new Set(ids.filter(id=>/^\d{1,10}$/.test(String(id))))) {
-        if(cache[id]?.at>Date.now()-30*86400000) continue;
+        if(typeof cache[id]?.solo === 'boolean' && cache[id].at>Date.now()-30*86400000) continue;
         const response=await fetch("https://store.steampowered.com/api/appdetails?appids="+id+"&filters=categories&l=english",
           {signal:AbortSignal.timeout(9000)});
         if(!response.ok) throw Error(response.status===429?"Steam demande une pause.":"Steam est indisponible.");
         const row=(await response.json())[id];
         if(row?.success && Array.isArray(row.data?.categories)) {
-          cache[id]={...classifySteam(row.data.categories),at:Date.now()}; write(file,cache);
+          cache[id]={...classifySteam(row.data.categories),solo:row.data.categories.some(category=>category.id===2),at:Date.now()}; write(file,cache);
         }
         await new Promise(resolve=>setTimeout(resolve,650));
       }
