@@ -1,70 +1,81 @@
-# Orbit
+<div align="center">
 
-**Orbit réunit tes jeux, tes films et tes séries dans un carnet personnel sur Windows.** Retrouve le jeu que tu as lancé hier, les heures que tu y as passées et la série que tu veux reprendre ce soir.
+<img src="docs/media/orbit-hero.svg" alt="Orbit, votre espace personnel de jeux, films et séries" width="100%" />
 
-![Orbit — Ma bibliothèque, jeux, films et séries](og-image.png)
+<p>
+  <a href="https://github.com/noeloddo0-cpu/orbit-page/releases"><img src="https://img.shields.io/badge/T%C3%A9l%C3%A9chargements-Releases-7779bd?style=for-the-badge" alt="Téléchargements" /></a>
+  <img src="https://img.shields.io/badge/Windows-64%20bits-34394d?style=for-the-badge&logo=windows&logoColor=white" alt="Windows 64 bits" />
+  <img src="https://img.shields.io/badge/Version-1.3.0-515985?style=for-the-badge" alt="Version 1.3.0" />
+</p>
 
-## Installer Orbit
+**[Découvrir](#aperçu) · [Fonctionnalités](#fonctionnalités) · [Installer](#installation) · [Développer](#développement)**
 
-1. Ouvre la [page des versions](https://github.com/noeloddo0-cpu/orbit-page/releases) et télécharge le fichier `Orbit-Setup-…exe` de la version souhaitée.
-2. Lance l’installateur sur Windows 64 bits, puis ouvre **Orbit** depuis le menu Démarrer.
-3. Au premier lancement, l’application de bureau ouvre **Connecter Discord**. Choisis ton fichier `.env` ou renseigne ton bot. Pour essayer le carnet dans un navigateur sans Discord, suis les instructions de développement ci-dessous.
+</div>
 
-Une nouvelle bibliothèque commence vide. Dans **Orbit Play → Importer Steam**, tu peux récupérer les jeux installés sur ton PC. Dans **Bibliothèque → Ajouter**, tu peux aussi saisir les titres toi-même.
+## Aperçu
 
-## Dans l’application
+<img src="docs/screenshots/accueil.png" alt="Accueil classique d’Orbit avec sélection et reprise des jeux" width="100%" />
 
-| Espace              | Ce que tu peux y faire                                                                                                                                                        |
-| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Bibliothèque**    | Classer tes jeux par statut, suivre les heures et consulter, modifier ou supprimer toutes tes sessions.                                                                       |
-| **Orbit Play**      | Parcourir les jaquettes verticales, lancer les jeux Steam installés, créer des collections et noter les plateformes que tu possèdes. Les applications ont leur propre onglet. |
-| **Films et séries** | Tenir une liste à voir, noter tes visionnages, suivre une saison ou un épisode et retrouver un film par date dans le journal.                                                 |
-| **Réglages**        | Choisir l’apparence, exporter tes données, restaurer une sauvegarde ou vérifier les mises à jour.                                                                             |
+<p align="center"><sub>Accueil classique · captures réalisées dans Orbit 1.3.0 avec des données de démonstration.</sub></p>
 
-## Relier tes services
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/bibliotheque.png" alt="Bibliothèque et activité" width="100%" /><br/><b>Bibliothèque</b><br/><sub>Jaquettes, sélection, filtres et activité.</sub></td>
+    <td width="50%"><img src="docs/screenshots/fiche-jeu.png" alt="Fiche détaillée d’un jeu" width="100%" /><br/><b>Fiches de jeu</b><br/><sub>Informations, activité, trophées et notes personnelles.</sub></td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/statistiques.png" alt="Statistiques interactives de jeu" width="100%" /><br/><b>Statistiques</b><br/><sub>Temps de jeu, périodes, calendrier et récapitulatifs.</sub></td>
+  </tr>
+</table>
 
-**Discord.** Le suivi utilise l’activité « En jeu » affichée par Discord. Le bot doit partager un serveur avec le compte suivi et avoir **Presence Intent** activé. L’ordinateur doit rester allumé avec Orbit en cours d’exécution pour enregistrer une session. Pour créer ta configuration locale, copie `.env.example` sous le nom `.env` puis remplis les champs sur ton PC.
+## Fonctionnalités
 
-**Steam.** L’import lit les bibliothèques Steam installées sur cet ordinateur. Les boutons **Importer Steam** et **Jaquettes verticales** permettent de récupérer les jeux et leurs couvertures. Si plusieurs titres se ressemblent, ouvre **Ma fiche** pour choisir l’image ou en importer une.
+| Espace | Ce que tu peux faire |
+| --- | --- |
+| **Accueil** | Reprendre une activité, choisir les éléments à l’affiche et personnaliser les sections. |
+| **Bibliothèque** | Organiser les jeux et applications, rechercher, filtrer et suivre les sessions. |
+| **Orbit Play** | Parcourir les jaquettes, créer des collections et accéder à Big Screen. |
+| **Trophées** | Consulter les succès et rapprocher les progressions Steam et les imports PlayStation. |
+| **Films et séries** | Tenir une liste, suivre les épisodes et retrouver les visionnages. |
+| **Personnalisation** | Choisir un thème, composer l’accueil et enregistrer ses propres réglages. |
+| **Données** | Exporter et restaurer ses sauvegardes depuis les réglages. |
 
-**TMDB.** Dans **Réglages → Affiches de films**, ajoute ton jeton de lecture TMDB pour chercher les fiches et les affiches. Cette application utilise l’API TMDB, sans approbation ni certification de TMDB.
+## Installation
 
-## Lancer depuis le code
+1. Consulte les [versions GitHub](https://github.com/noeloddo0-cpu/orbit-page/releases).
+2. Si un installateur Windows est disponible, télécharge `Orbit-Setup-X.Y.Z.exe` et lance-le.
+3. Ouvre **Orbit** depuis le menu Démarrer. Une nouvelle bibliothèque commence vide. Ajoute des titres ou utilise **Importer Steam**.
 
-Avec Node.js 24 LTS et npm, dans le dossier du projet sur Windows :
+Pour construire l’installateur 1.3.0 depuis les sources, suis les étapes ci-dessous. Les fichiers d’installation ne sont pas inclus dans le dépôt.
+
+## Développement
+
+Prérequis de développement sous Windows, Node.js 24 et npm.
 
 ```powershell
 npm ci
-npm run check
 npm run app
 ```
 
-Pour essayer la version navigateur, lance `npm start` après `npm ci`, puis ouvre [Orbit sur cet ordinateur](http://127.0.0.1:3181/). Le lancement natif des jeux et les actions de sauvegarde Electron sont disponibles dans l’application de bureau.
+Pour lancer la version navigateur, utilise `npm start`, puis ouvre l’adresse locale affichée. Pour construire l’installateur Windows x64, lance `npm run dist:installer`. Le résultat se trouve dans `dist/`.
 
-La copie de référence est **`Orbit-GitHub`**. La copie `discord-bridge` est conservée comme archive de lecture seule : ne la modifie plus à la main. Les builds de release partent d’un clone propre de ce dépôt.
+Les intégrations facultatives et les commandes de publication sont détaillées dans [le guide de publication](docs/PUBLICATION.md) et [le guide de livraison](docs/RELEASE.md).
 
-## Données et sauvegardes
+## Services et données
 
-L’application de bureau conserve tes données dans `%APPDATA%\orbit`. La fermeture de la fenêtre réduit Orbit dans la zone de notification. Pour l’arrêter complètement, fais un clic droit sur son icône puis choisis **Quitter Orbit**.
+- **Steam** permet d’importer les jeux installés sur le PC.
+- **Discord** peut servir au suivi des sessions lorsque le bot et la présence sont configurés.
+- **TMDB** fournit des informations sur les films et séries avec un jeton configuré dans les réglages. Orbit utilise l’API TMDB sans approbation ni certification de TMDB.
+- Les données de l’application de bureau sont conservées dans `%APPDATA%\orbit`. Les sauvegardes s’exportent depuis les réglages.
 
-Pour transférer ta collection, utilise **Réglages → Données et sauvegardes → Exporter** sur le premier PC, puis **Importer** sur le second. Garde l’export dans un emplacement privé. La version navigateur lancée avec `npm start` écrit ses données dans le dossier du projet par défaut.
+## Crédits
 
-Depuis la version 1.0.32, chaque sauvegarde contient un manifeste et des empreintes SHA-256. Le bouton **Tester la dernière** relit les fichiers sans rien restaurer. Les fichiers abîmés sont conservés en `.corrupt-<horodatage>` avant toute réparation automatique. Le panneau **Santé et diagnostic** donne les compteurs et les anomalies sans modifier les données.
+Les visuels des jeux présentés dans les captures appartiennent à leurs ayants droit. Les noms et les durées des captures servent à illustrer l’interface. Les attributions des composants et thèmes figurent dans [THIRD_PARTY.md](THIRD_PARTY.md). Le code propre à Orbit reste réservé à son auteur.
 
-Le pont local n’accepte les modifications qu’avec le jeton aléatoire injecté dans la page ; une page externe ne peut pas piloter Orbit. Les secrets saisis dans l’application sont chiffrés par Windows. Si tu lances `npm start` en dehors d’Electron, utilise un `.env` de développement : le coffre `safeStorage` n’est disponible que dans l’application de bureau.
+<div align="center">
 
-## Construire une version Windows
+[Signaler un problème](https://github.com/noeloddo0-cpu/orbit-page/issues) · [Documentation de livraison](docs/RELEASE.md)
 
-```powershell
-npm ci
-npm run check
-npm run dist:installer
-```
+Projet personnel de **noeloddo0-cpu**
 
-L’installateur est créé dans `dist/`. Le dépôt comprend aussi une action GitHub pour le construire sur Windows et préparer une version en brouillon. La procédure complète, le contenu attendu et le retour arrière sont décrits dans le [guide de publication](docs/RELEASE.md). Les changements visibles sont dans le [changelog](CHANGELOG.md).
-
-## Projet et crédits
-
-Projet personnel de **noeloddo0-cpu**, destiné à regrouper progressivement d’autres activités. Les attributions des thèmes, des polices et des services sont détaillées dans les [crédits](THIRD_PARTY.md). Les licences des composants tiers restent applicables. Aucune licence libre n’a été choisie pour le code propre à Orbit.
-
-[Signaler un problème](https://github.com/noeloddo0-cpu/orbit-page/issues)
+</div>
